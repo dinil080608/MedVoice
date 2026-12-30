@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MedVoice – Your Personal Medicine &amp; Lab Report Explainer</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --med-white: #ffffff;
+      --med-bg: #f4f9fc;
+      --med-light-blue: #ebf5fb;
+      --med-blue: #2e86c1;
+      --med-blue-dark: #1b4f72;
+      --med-soft-green: #e8f8f5;
+      --med-green: #27ae60;
+      --med-green-dark: #1e8449;
+      --med-border: #d4e6f1;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      background-color: var(--med-bg);
+      color: #1f2d3d;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    body.large-text-mode { font-size: 1.18rem; }
+    body.large-text-mode .fs-5 { font-size: 1.4rem !important; }
+    input, select, textarea { font-size: 16px !important; }
+
+    /* Separate Interface Visibility Control */
+    .phone-only { display: none !important; }
+    .desktop-only { display: block !important; }
+
+    @media (max-width: 767.98px) {
+      .phone-only { display: block !important; }
+      .phone-only-flex { display: flex !important; }
+      .desktop-only { display: none !important; }
+      body { padding-bottom: 84px; background-color: #f0f7fc; }
+    }
+
+    /* Optional Phone Preview Mode when toggled on Desktop */
+    body.force-phone-ui {
+      max-width: 430px;
+      margin: 0 auto;
+      border-left: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+      min-height: 100vh;
+      padding-bottom: 84px;
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.12);
+    }
+    body.force-phone-ui .phone-only { display: block !important; }
+    body.force-phone-ui .phone-only-flex { display: flex !important; }
+    body.force-phone-ui .desktop-only { display: none !important; }
+    body.force-phone-ui .mobile-bottom-nav { max-width: 430px; margin: 0 auto; }
+
+    .med-navbar { background-color: var(--med-white); border-bottom: 2px solid var(--med-light-blue); }
+    .brand-title { font-size: 1.28rem; font-weight: 800; color: var(--med-blue-dark); line-height: 1.1; }
+    .brand-subtitle { font-size: 0.72rem; color: var(--med-green-dark); font-weight: 600; }
+
+    .nav-pill-btn {
+      border-radius: 50rem; font-weight: 600; padding: 0.45rem 0.9rem;
+      color: var(--med-blue-dark); background-color: transparent; border: 1px solid transparent; min-height: 42px;
+    }
+    .nav-pill-btn:hover { background-color: var(--med-light-blue); }
+    .nav-pill-btn.active { background-color: var(--med-blue); color: var(--med-white); }
+
+    .language-select {
+      border-radius: 50rem; border: 1.5px solid var(--med-blue); font-weight: 600;
+      min-width: 120px; max-width: 165px; min-height: 38px;
+    }
+
+    .disclaimer-strip { background-color: #eef7fc; border-bottom: 1px solid var(--med-border); color: #2c3e50; }
+    .text-primary-dark { color: var(--med-blue-dark); }
+    .text-accent-green { color: var(--med-green-dark); }
+    .bg-light-blue { background-color: var(--med-light-blue); }
+    .bg-soft-green { background-color: var(--med-soft-green); }
+
+    .hero-card, .action-card, .med-card {
+      background-color: var(--med-white); border-radius: 22px; border: 1px solid var(--med-border);
+      box-shadow: 0 8px 24px rgba(27, 79, 114, 0.06);
+    }
+    .hero-card { background: linear-gradient(135deg, #ffffff 0%, #ebf5fb 55%, #e8f8f5 100%); }
+    .welcome-text { max-width: 760px; }
+    .icon-badge { width: 76px; height: 76px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* Dedicated Phone App Launcher Cards */
+    .phone-hero-banner {
+      background: linear-gradient(135deg, #2e86c1 0%, #1b4f72 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 1.15rem;
+      box-shadow: 0 8px 20px rgba(46, 134, 193, 0.25);
+    }
+    .phone-tile {
+      background: #ffffff;
+      border: 1.5px solid var(--med-border);
+      border-radius: 20px;
+      padding: 1.1rem 0.75rem;
+      text-align: center;
+      width: 100%;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      box-shadow: 0 4px 14px rgba(27, 79, 114, 0.06);
+      transition: transform 0.12s ease;
+    }
+    .phone-tile:active { transform: scale(0.97); }
+    .phone-tile-icon {
+      width: 52px; height: 52px; border-radius: 16px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.55rem;
+    }
+
+    .btn-elderly { padding: 0.85rem 1.3rem; font-size: 1.05rem; font-weight: 700; border-radius: 50rem; min-height: 48px; }
+    .btn-med-primary { background-color: var(--med-blue); color: #ffffff; border: none; font-weight: 700; }
+    .btn-med-primary:hover { background-color: var(--med-blue-dark); color: #ffffff; }
+    .btn-med-green { background-color: var(--med-green); color: #ffffff; border: none; font-weight: 700; }
+    .btn-med-green:hover { background-color: var(--med-green-dark); color: #ffffff; }
+
+    .voice-panel { background: linear-gradient(135deg, var(--med-light-blue), var(--med-soft-green)); border: 1px solid var(--med-border); }
+    .info-tile { background-color: #f8fbfd; border: 1px solid #e1edf5; }
+    .usage-tile { background: linear-gradient(135deg, #eafaf1, #ebf5fb); border: 1.5px solid #a9dfbf; }
+    .consent-box { background-color: var(--med-soft-green); border: 1px solid #bfe6d5; }
+    .med-ref-img { max-height: 118px; max-width: 100%; object-fit: contain; background: #ffffff; padding: 4px; }
+
+    .ai-assistant-box { background: linear-gradient(180deg, #f8fbff 0%, #eef7fc 100%); border: 1.5px solid #b8daee; border-radius: 20px; }
+    .ai-chat-log { max-height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.65rem; }
+    .chat-bubble { padding: 0.75rem 1rem; border-radius: 16px; max-width: 92%; word-wrap: break-word; }
+    .chat-user { align-self: flex-end; background-color: var(--med-blue); color: #ffffff; border-bottom-right-radius: 4px; }
+    .chat-ai { align-self: flex-start; background-color: #ffffff; border: 1px solid var(--med-border); color: #1f2d3d; border-bottom-left-radius: 4px; }
+
+    .chips-scroll {
+      display: flex; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.25rem;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      flex: 0 0 auto; border-radius: 50rem; font-size: 0.85rem; font-weight: 600;
+      padding: 0.38rem 0.82rem; background: #ffffff; border: 1px solid #a9cce3; color: var(--med-blue-dark);
+    }
+    .chip-btn:hover { background: var(--med-light-blue); }
+
+    .source-pill {
+      display: inline-block; font-size: 0.74rem; padding: 0.18rem 0.55rem;
+      border-radius: 50rem; background: #ebf5fb; color: #1b4f72; text-decoration: none;
+      border: 1px solid #c5dff0; margin: 0.2rem 0.2rem 0 0;
+    }
+    .source-pill:hover { background: #d4eaf7; }
+
+    .lab-card-green { border-left: 8px solid #27ae60 !important; background-color: #f7fcf9; }
+    .lab-card-red { border-left: 8px solid #e74c3c !important; background-color: #fdf6f6; }
+    .lab-card-orange { border-left: 8px solid #e67e22 !important; background-color: #fef9f3; }
+    .lab-card-gray { border-left: 8px solid #7f8c8d !important; background-color: #f8f9fa; }
+
+    .status-pill { display: inline-flex; align-items: center; padding: 0.35rem 0.85rem; border-radius: 50rem; font-weight: 700; font-size: 0.86rem; }
+    .status-green { background-color: #d4efdf; color: #196f3d; }
+    .status-red { background-color: #fadbd8; color: #922b21; }
+    .status-orange { background-color: #fdebd0; color: #9c640c; }
+    .status-gray { background-color: #e5e7e9; color: #424949; }
+
+    .kpi-card { background: #ffffff; border: 1px solid var(--med-border); border-radius: 16px; padding: 0.8rem; text-align: center; }
+    .dash-tab-btn { border-radius: 50rem; font-weight: 700; padding: 0.5rem 0.9rem; min-height: 42px; border: 1px solid var(--med-border); background: #ffffff; color: var(--med-blue-dark); flex: 1 1 auto; }
+    .dash-tab-btn.active { background: var(--med-blue); color: #ffffff; border-color: var(--med-blue); }
+
+    .mobile-bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 1040;
+      background: #ffffff; border-top: 2px solid var(--med-light-blue);
+      box-shadow: 0 -4px 16px rgba(27, 79, 114, 0.08);
+      padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
+      display: none;
+    }
+    .mobile-nav-item {
+      flex: 1; border: none; background: transparent; color: #4b6584;
+      font-size: 0.72rem; font-weight: 700; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 0.3rem 0.15rem; border-radius: 12px;
+    }
+    .mobile-nav-item i { font-size: 1.25rem; margin-bottom: 1px; }
+    .mobile-nav-item.active { color: var(--med-blue); background-color: var(--med-light-blue); }
+
+    .med-footer { background-color: var(--med-white); border-top: 2px solid var(--med-light-blue); }
+  </style>
+</head>
+<body>
+  <div id="offlineBanner" class="alert alert-warning text-center mb-0 rounded-0 d-none" role="alert">
+    <i class="bi bi-wifi-off me-2"></i>
+    You are offline. Built-in 50+ medicines work offline, while live web AI search &amp; translation require internet.
+  </div>
+
+  <!-- Header (Adapts seamlessly between Phone App Bar & Desktop Navbar) -->
+  <nav class="navbar navbar-expand-lg med-navbar sticky-top shadow-sm py-2">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 me-1" href="#" onclick="navigateTo('home'); return false;">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MedVoice Logo">
+          <rect width="64" height="64" rx="16" fill="#EBF5FB"/>
+          <path d="M32 52C32 52 12 39.5 12 24.5C12 17.6 17.4 12 24 12C28.1 12 31.2 14.2 32 16.5C32.8 14.2 35.9 12 40 12C46.6 12 52 17.6 52 24.5C52 39.5 32 52 32 52Z" fill="#2E86C1"/>
+          <path d="M18 28H24L27.5 21L32.5 35L36.5 25L39 28H46" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="50" cy="14" r="7" fill="#27AE60"/>
+          <path d="M50 10.5V17.5M46.5 14H53.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <span class="brand-title">MedVoice</span>
+          <small class="d-none d-sm-block brand-subtitle">Personal Health Explainer</small>
+        </div>
+      </a>
+
+      <div class="d-flex align-items-center gap-1 gap-sm-2 ms-auto order-lg-3">
+        <select id="globalLanguage" class="form-select form-select-sm language-select" aria-label="Select Language">
+          <option value="en">English</option>
+          <option value="kn">ಕನ್ನಡ</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ta">தமிழ்</option>
+          <option value="te">తెలుగు</option>
+        </select>
+        <button id="largeTextToggle" class="btn btn-outline-primary btn-sm rounded-pill px-2" style="min-height:38px;" title="Large Text">A+</button>
+        <button id="phonePreviewToggle" class="btn btn-outline-success btn-sm rounded-pill px-2 d-none d-md-inline-block" style="min-height:38px;" title="Preview Phone Interface">
+          <i class="bi bi-phone"></i>
+        </button>
+      </div>
+
+      <div class="collapse navbar-collapse order-lg-2 desktop-only" id="mainNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1 ms-lg-3">
+          <li class="nav-item"><button class="btn nav-pill-btn active" id="nav-home" onclick="navigateTo('home')"><i class="bi bi-house-heart me-1"></i> <span data-i18n="nav_home">Home</span></button></li>
+          <li class="nav-item"><button class="btn nav-pill-btn" id="nav-medicine" onclick="navigateTo('medicine')"><i class="bi bi-capsule me-1"></i> <span data-i18n="nav_medicine">Scan Medicine</span></button></li>
+          <li class="nav-item"><button class="btn nav-pill-btn" id="nav-lab" onclick="navigateTo('lab')"><i class="bi bi-file-earmark-medical me-1"></i> <span data-i18n="nav_lab">Lab Report</span></button></li>
+          <li class="nav-item"><button class="btn nav-pill-btn" id="nav-dashboard" onclick="navigateTo('dashboard')"><i class="bi bi-folder2-open me-1"></i> <span data-i18n="nav_dashboard">Saved Reports</span></button></li>
+          <li class="nav-item"><button class="btn nav-pill-btn" id="nav-assistant" onclick="navigateTo('assistant')"><i class="bi bi-robot me-1"></i> <span data-i18n="nav_assistant">AI Assistant</span></button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Desktop Disclaimer Top Bar -->
+  <div class="disclaimer-strip py-2 px-3 text-center desktop-only">
+    <div class="container small">
+      <i class="bi bi-shield-exclamation me-1 text-primary"></i>
+      <strong>Medical Disclaimer:</strong>
+      MedVoice is an educational healthcare assistance tool. It does not replace professional medical advice, diagnosis or treatment. Always consult a qualified healthcare professional before making medical decisions.
+    </div>
+  </div>
+
+  <!-- Translation Progress Toast -->
+  <div id="translatingToast" class="container mt-2 d-none">
+    <div class="alert alert-info py-2 px-3 rounded-pill text-center small mb-0">
+      <span class="spinner-border spinner-border-sm me-2"></span>
+      <span>Translating all medicine details &amp; speech script...</span>
+    </div>
+  </div>
+
+  <main class="container my-3 my-md-5">
+
+    <!-- SECTION 1: HOME VIEW (Has SEPARATE Phone Interface vs Desktop Interface) -->
+    <section id="view-home" class="app-view">
+
+      <!-- A. DEDICATED PHONE LAUNCHER INTERFACE -->
+      <div class="phone-only">
+        <div class="phone-hero-banner mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <div class="small opacity-75 fw-semibold">MedVoice Mobile</div>
+              <h1 class="h4 fw-bold mb-0">"Understand Your Health, Hear It Your Way."</h1>
+            </div>
+            <i class="bi bi-heart-pulse-fill fs-2 opacity-75"></i>
+          </div>
+
+          <!-- Quick Google-Assistant Style Voice / Question Bar right on Phone Home -->
+          <div class="input-group mt-3">
+            <button id="homePhoneMicBtn" class="btn btn-light rounded-start-pill text-primary px-3" type="button" title="Speak Question">
+              <i class="bi bi-mic-fill"></i>
+            </button>
+            <input type="text" id="homePhoneAskInput" class="form-control border-0" placeholder="Ask any medicine or health doubt..." />
+            <button id="homePhoneAskBtn" class="btn btn-success rounded-end-pill px-3 fw-bold" type="button">
+              <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2x2 Big Touch Tiles for Phone -->
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <button class="phone-tile" onclick="openPhoneCameraScanner()">
+              <div class="phone-tile-icon bg-light-blue text-primary"><i class="bi bi-camera-fill"></i></div>
+              <div class="fw-bold text-primary-dark" data-i18n="phone_tile_snap">Snap Strip</div>
+              <small class="text-secondary">Camera &amp; Photo</small>
+            </button>
+          </div>
+          <div class="col-6">
+            <button class="phone-tile" onclick="navigateTo('lab')">
+              <div class="phone-tile-icon bg-soft-green text-success"><i class="bi bi-file-earmark-medical-fill"></i></div>
+              <div class="fw-bold text-primary-dark" data-i18n="phone_tile_lab">Lab Report</div>
+              <small class="text-secondary">PDF / Photo</small>
+            </button>
+          </div>
+          <div class="col-6">
+            <button class="phone-tile" onclick="navigateTo('assistant')">
+              <div class="phone-tile-icon bg-light-blue text-primary"><i class="bi bi-robot"></i></div>
+              <div class="fw-bold text-primary-dark" data-i18n="phone_tile_ai">Ask AI Helper</div>
+              <small class="text-secondary">Web Search AI</small>
+            </button>
+          </div>
+          <div class="col-6">
+            <button class="phone-tile" onclick="navigateTo('dashboard')">
+              <div class="phone-tile-icon bg-soft-green text-success"><i class="bi bi-folder2-open"></i></div>
+              <div class="fw-bold text-primary-dark" data-i18n="phone_tile_saved">Saved Reports</div>
+              <small class="text-secondary">History &amp; Audio</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Phone Compact Medical Disclaimer -->
+        <div class="alert alert-light border rounded-4 small text-secondary p-3 mb-0">
+          <i class="bi bi-shield-exclamation text-primary me-1"></i>
+          <strong>Medical Disclaimer:</strong> MedVoice is an educational healthcare assistance tool. It does not replace professional medical advice, diagnosis or treatment. Always consult a qualified healthcare professional before making medical decisions.
+        </div>
+      </div>
+
+      <!-- B. DESKTOP INTERFACE -->
+      <div class="desktop-only">
+        <div class="hero-card p-4 p-md-5 text-center mb-4">
+          <div class="d-inline-flex align-items-center justify-content-center mb-3">
+            <svg width="72" height="72" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="64" height="64" rx="18" fill="#FFFFFF" stroke="#BBDDF4" stroke-width="2"/>
+              <path d="M32 51C32 51 12 39 12 24.5C12 17.6 17.4 12 24 12C28.1 12 31.2 14.2 32 16.5C32.8 14.2 35.9 12 40 12C46.6 12 52 17.6 52 24.5C52 39 32 51 32 51Z" fill="#2E86C1"/>
+              <path d="M18 28H24L27.5 21L32.5 35L36.5 25L39 28H46" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="50" cy="14" r="7" fill="#27AE60"/>
+              <path d="M50 10.5V17.5M46.5 14H53.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h1 class="display-6 fw-bold text-primary-dark mb-2">MedVoice – Your Personal Medicine &amp; Lab Report Explainer</h1>
+          <p class="lead fw-semibold text-accent-green mb-3">"Understand Your Health, Hear It Your Way."</p>
+          <p class="fs-5 text-secondary mx-auto welcome-text" data-i18n="welcome_msg">
+            Welcome! Take a photo of your medicine strip or upload your laboratory report. MedVoice explains it in your language, gives safe usage guidance, answers your doubts via Google &amp; OpenAI Web Search, and reads it aloud.
+          </p>
+          <div class="d-flex justify-content-center align-items-center gap-3 flex-wrap mt-4">
+            <button class="btn btn-outline-success btn-lg rounded-pill px-4" onclick="navigateTo('dashboard')">
+              <i class="bi bi-clock-history me-2"></i><span data-i18n="btn_saved">View Previously Saved Reports</span>
+            </button>
+            <button class="btn btn-outline-primary btn-lg rounded-pill px-4" onclick="navigateTo('assistant')">
+              <i class="bi bi-robot me-2"></i><span data-i18n="btn_ask_ai">Ask MedVoice AI Assistant</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="action-card h-100 p-4 p-md-5 d-flex flex-column justify-content-between">
+              <div>
+                <div class="icon-badge bg-light-blue text-primary mb-3"><i class="bi bi-camera-fill fs-1"></i></div>
+                <h2 class="h3 fw-bold mb-2" data-i18n="card_med_title">1. Scan Medicine Strip</h2>
+                <p class="fs-5 text-secondary mb-4" data-i18n="card_med_desc">Snap or upload a tablet strip photo to see its uses, usage recommendation, side effects, precautions, and ask our AI assistant any doubt.</p>
+              </div>
+              <button class="btn btn-med-primary btn-elderly w-100" onclick="navigateTo('medicine')">
+                <i class="bi bi-upc-scan me-2"></i><span data-i18n="btn_scan_med">Scan Medicine Strip</span>
+              </button>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="action-card h-100 p-4 p-md-5 d-flex flex-column justify-content-between">
+              <div>
+                <div class="icon-badge bg-soft-green text-success mb-3"><i class="bi bi-file-earmark-medical-fill fs-1"></i></div>
+                <h2 class="h3 fw-bold mb-2" data-i18n="card_lab_title">2. Upload Lab Report</h2>
+                <p class="fs-5 text-secondary mb-4" data-i18n="card_lab_desc">Upload a PDF or photo of your blood or thyroid report. Normal, High, and Low values are highlighted using your lab's own ranges.</p>
+              </div>
+              <button class="btn btn-med-green btn-elderly w-100" onclick="navigateTo('lab')">
+                <i class="bi bi-cloud-arrow-up-fill me-2"></i><span data-i18n="btn_upload_lab">Upload Lab Report</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: MEDICINE STRIP SCANNER -->
+    <section id="view-medicine" class="app-view d-none">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h2 class="h4 fw-bold text-primary-dark mb-0"><i class="bi bi-capsule me-2"></i><span data-i18n="nav_medicine">Scan Medicine</span></h2>
+          <p class="text-secondary small mb-0 desktop-only">Hold the strip flat in bright light (avoid flash glare) so the printed name or composition is visible.</p>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="navigateTo('home')"><i class="bi bi-arrow-left me-1"></i> Back</button>
+      </div>
+
+      <div class="row g-3 g-md-4">
+        <div class="col-lg-5">
+          <div class="med-card p-3 p-md-4">
+            <div class="d-grid gap-2 mb-2">
+              <button id="startCameraBtn" class="btn btn-med-primary btn-elderly" type="button"><i class="bi bi-camera-video me-2"></i>Open Camera &amp; Snap</button>
+              <label class="btn btn-outline-primary btn-elderly mb-0" for="medFileInput"><i class="bi bi-image me-2"></i>Upload Strip Photo</label>
+              <input type="file" id="medFileInput" class="d-none" accept="image/*" />
+            </div>
+
+            <div id="cameraContainer" class="d-none mt-2 mb-3 text-center">
+              <video id="cameraVideo" class="w-100 rounded-4 border" autoplay playsinline></video>
+              <div class="d-flex gap-2 mt-2">
+                <button id="capturePhotoBtn" class="btn btn-med-green flex-grow-1 btn-lg rounded-pill" type="button"><i class="bi bi-camera me-1"></i> Capture</button>
+                <button id="stopCameraBtn" class="btn btn-outline-danger rounded-pill px-3" type="button">Stop</button>
+              </div>
+              <canvas id="cameraCanvas" class="d-none"></canvas>
+            </div>
+
+            <div id="medPreviewBox" class="d-none mt-3">
+              <p class="fw-semibold small text-secondary mb-1">Selected Strip Photo:</p>
+              <img id="medPreviewImg" class="img-fluid rounded-4 border mb-2" alt="Medicine strip preview" />
+              <button id="analyzeMedBtn" class="btn btn-med-green btn-elderly w-100" type="button"><i class="bi bi-search-heart me-2"></i>Identify &amp; Explain</button>
+            </div>
+
+            <!-- Collapsible Manual/Library drawer on Phone to keep screen super clean -->
+            <details class="mt-3" open>
+              <summary class="fw-bold small text-primary" style="cursor:pointer;">
+                <i class="bi bi-keyboard me-1"></i>Type Name or Browse 50+ Medicines
+              </summary>
+              <div class="pt-3">
+                <div class="mb-3">
+                  <div class="input-group">
+                    <input type="text" id="manualMedInput" class="form-control rounded-start-pill" placeholder="Type name (e.g., Dolo 650)..." />
+                    <button id="manualMedBtn" class="btn btn-med-primary rounded-end-pill px-3" type="button">Find</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="input-group">
+                    <select id="quickMedSelect" class="form-select rounded-start-pill"></select>
+                    <button id="quickMedBtn" class="btn btn-outline-success rounded-end-pill fw-semibold" type="button">View</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div id="medLoading" class="med-card p-5 text-center d-none">
+            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+            <h4 class="fw-bold">Reading &amp; translating medicine...</h4>
+            <p id="medLoadingSub" class="text-secondary mb-0">Enhancing strip contrast, reading text, and preparing regional explanation.</p>
+          </div>
+
+          <div id="medErrorBox" class="alert alert-danger rounded-4 p-4 d-none" role="alert"></div>
+
+          <div id="medPlaceholder" class="med-card p-4 p-md-5 text-center text-secondary desktop-only">
+            <i class="bi bi-capsule-pill fs-1 text-primary mb-3 d-block"></i>
+            <h4>Your Medicine Details &amp; AI Assistant Will Appear Here</h4>
+            <p class="mb-0">Snap or upload a medicine strip photo, or pick a medicine on the left to view uses, usage recommendations, side effects, and ask follow-up questions.</p>
+          </div>
+
+          <div id="medResultCard" class="med-card p-3 p-md-4 d-none">
+            <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+              <img id="medReferenceImg" class="rounded-4 border med-ref-img d-none" alt="Reference Medicine Strip Picture" />
+              <div>
+                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 mb-2">
+                  <i class="bi bi-patch-check-fill me-1"></i><span data-i18n="verified_match">Verified Medicine Match</span>
+                </span>
+                <h3 id="medResultName" class="fw-bold text-primary-dark mb-0"></h3>
+                <p id="medResultStrength" class="text-secondary mb-0"></p>
+              </div>
+            </div>
+
+            <div class="alert alert-info rounded-4 py-2 px-3 small mb-3">
+              <i class="bi bi-info-circle-fill me-1"></i><span id="medVerifyNotice"></span>
+            </div>
+
+            <div class="voice-panel p-3 p-md-4 rounded-4 mb-3">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <h4 class="h5 fw-bold mb-0">
+                  <i class="bi bi-volume-up-fill text-primary me-2"></i>
+                  <span data-i18n="simple_exp_title">Simple Explanation</span> (<span id="medLangLabel">English</span>)
+                </h4>
+                <div class="btn-group w-100 w-md-auto" role="group" aria-label="Voice Assistant Controls">
+                  <button class="btn btn-med-primary rounded-start-pill px-3" onclick="playVoice('med')"><i class="bi bi-play-fill"></i> <span data-i18n="btn_play">Play</span></button>
+                  <button class="btn btn-outline-primary px-3" onclick="pauseVoice()"><i class="bi bi-pause-fill"></i> <span data-i18n="btn_pause">Pause</span></button>
+                  <button class="btn btn-outline-danger rounded-end-pill px-3" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> <span data-i18n="btn_stop">Stop</span></button>
+                </div>
+              </div>
+              <p id="medExplanationText" class="fs-5 mb-2"></p>
+              <div id="voiceNoticeBox" class="small text-secondary d-none"></div>
+            </div>
+
+            <div class="usage-tile p-3 rounded-4 mb-3">
+              <h5 class="fw-bold text-success mb-1"><i class="bi bi-clipboard2-check-fill me-1"></i> <span data-i18n="lbl_usage_rec">Usage Recommendation &amp; Safe Timing</span></h5>
+              <p id="medUsageRec" class="mb-0"></p>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6"><div class="info-tile p-3 rounded-4 h-100"><h5 class="fw-bold text-primary"><i class="bi bi-heart-pulse me-1"></i> <span data-i18n="lbl_use">General Medical Use</span></h5><p id="medUse" class="mb-0"></p></div></div>
+              <div class="col-md-6"><div class="info-tile p-3 rounded-4 h-100"><h5 class="fw-bold text-primary"><i class="bi bi-flask me-1"></i> <span data-i18n="lbl_ingredients">Active Ingredients</span></h5><ul id="medIngredients" class="mb-0 ps-3"></ul></div></div>
+              <div class="col-md-6"><div class="info-tile p-3 rounded-4 h-100"><h5 class="fw-bold text-warning-emphasis"><i class="bi bi-exclamation-triangle me-1"></i> <span data-i18n="lbl_side_effects">Common Side Effects</span></h5><ul id="medSideEffects" class="mb-0 ps-3"></ul></div></div>
+              <div class="col-md-6"><div class="info-tile p-3 rounded-4 h-100"><h5 class="fw-bold text-danger"><i class="bi bi-shield-check me-1"></i> <span data-i18n="lbl_precautions">Important Precautions</span></h5><ul id="medPrecautions" class="mb-0 ps-3"></ul></div></div>
+              <div class="col-12"><div class="info-tile p-3 rounded-4"><h5 class="fw-bold text-success"><i class="bi bi-thermometer-half me-1"></i> <span data-i18n="lbl_storage">Storage Instructions</span></h5><p id="medStorage" class="mb-0"></p></div></div>
+            </div>
+
+            <!-- INLINE AI ASSISTANT (Google Search + OpenAI Web Search) -->
+            <div class="ai-assistant-box p-3 p-md-4 mt-4">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <h4 class="h5 fw-bold text-primary-dark mb-0"><i class="bi bi-stars text-primary me-1"></i> <span data-i18n="ai_box_title">Ask MedVoice AI About This Tablet</span></h4>
+                <select id="inlineAiProvider" class="form-select form-select-sm rounded-pill" style="max-width: 195px;" aria-label="AI Engine">
+                  <option value="auto">Auto (Google + OpenAI)</option>
+                  <option value="gemini">Google Gemini (Web)</option>
+                  <option value="openai">OpenAI (Web)</option>
+                </select>
+              </div>
+              <p class="small text-secondary mb-2" data-i18n="ai_box_sub">Tap a quick doubt below or ask by typing / speaking with the microphone.</p>
+
+              <div class="chips-scroll mb-3">
+                <button class="chip-btn" type="button" onclick="askInlineChip('usage')"><i class="bi bi-clock me-1"></i><span data-i18n="chip_usage">Usage Recommendation</span></button>
+                <button class="chip-btn" type="button" onclick="askInlineChip('side_effects')"><i class="bi bi-exclamation-circle me-1"></i><span data-i18n="chip_side_effects">Side Effects</span></button>
+                <button class="chip-btn" type="button" onclick="askInlineChip('uses')"><i class="bi bi-heart me-1"></i><span data-i18n="chip_uses">Uses</span></button>
+                <button class="chip-btn" type="button" onclick="askInlineChip('precautions')"><i class="bi bi-shield me-1"></i><span data-i18n="chip_precautions">Precautions</span></button>
+                <button class="chip-btn" type="button" onclick="askInlineChip('missed')"><i class="bi bi-question-circle me-1"></i><span data-i18n="chip_missed">Missed Dose?</span></button>
+              </div>
+
+              <div id="inlineChatLog" class="ai-chat-log mb-3"></div>
+
+              <div class="input-group">
+                <button id="inlineMicBtn" class="btn btn-outline-primary rounded-start-pill px-3" type="button" title="Speak"><i class="bi bi-mic-fill"></i></button>
+                <input type="text" id="inlineAiInput" class="form-control" placeholder="Ask any doubt..." />
+                <button id="inlineAiSendBtn" class="btn btn-med-primary rounded-end-pill px-3" type="button"><i class="bi bi-send-fill"></i></button>
+              </div>
+            </div>
+
+            <details class="mt-3 small text-secondary">
+              <summary class="fw-semibold" style="cursor:pointer;">Show text detected from image</summary>
+              <pre id="medOcrPreview" class="bg-light p-2 rounded-3 mt-2 mb-0" style="white-space: pre-wrap;"></pre>
+            </details>
+
+            <div class="consent-box p-3 rounded-4 mt-4">
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="medSaveConsent" />
+                <label class="form-check-label fw-semibold" for="medSaveConsent">I give consent to save this medicine explanation locally on my MedVoice Dashboard.</label>
+              </div>
+              <button id="saveMedBtn" class="btn btn-med-green rounded-pill px-4 w-100 w-sm-auto" type="button"><i class="bi bi-bookmark-check me-1"></i> Save to My Dashboard</button>
+              <div id="saveMedStatus" class="mt-2 small fw-semibold"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: LAB REPORT ANALYZER -->
+    <section id="view-lab" class="app-view d-none">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h2 class="h4 fw-bold text-primary-dark mb-0"><i class="bi bi-file-earmark-medical me-2"></i>Laboratory Report Analyzer</h2>
+          <p class="text-secondary small mb-0 desktop-only">Upload a PDF, JPG, or PNG lab report. Values are compared strictly against the laboratory's own reference ranges.</p>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="navigateTo('home')"><i class="bi bi-arrow-left me-1"></i> Back</button>
+      </div>
+
+      <div class="med-card p-3 p-md-4 mb-3">
+        <div class="row align-items-end g-2 g-md-3">
+          <div class="col-12 col-md-6">
+            <label for="labFileInput" class="form-label fw-bold">Select Lab Report (PDF, JPG, PNG)</label>
+            <input type="file" id="labFileInput" class="form-control form-control-lg rounded-pill" accept=".pdf,image/jpeg,image/png" />
+          </div>
+          <div class="col-6 col-md-3 d-grid"><button id="analyzeLabBtn" class="btn btn-med-green btn-elderly" type="button"><i class="bi bi-clipboard2-pulse me-1"></i>Analyze</button></div>
+          <div class="col-6 col-md-3 d-grid"><button id="loadSampleLabBtn" class="btn btn-outline-primary btn-elderly" type="button"><i class="bi bi-lightning-charge me-1"></i>Sample</button></div>
+        </div>
+      </div>
+
+      <div id="labLoading" class="med-card p-5 text-center d-none">
+        <div class="spinner-border text-success mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+        <h4 class="fw-bold">Analyzing your laboratory report...</h4>
+        <p class="text-secondary mb-0">Extracting test values, checking laboratory reference ranges, and translating results.</p>
+      </div>
+
+      <div id="labErrorBox" class="alert alert-danger rounded-4 p-4 d-none" role="alert"></div>
+
+      <div id="labResultArea" class="d-none">
+        <div class="alert alert-info rounded-4 py-2 px-3 small mb-3"><i class="bi bi-info-circle-fill me-1"></i><span id="labVerifyNotice"></span></div>
+
+        <div class="med-card p-3 p-md-4 mb-3">
+          <div class="voice-panel p-3 p-md-4 rounded-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+              <h3 class="h5 fw-bold mb-0"><i class="bi bi-volume-up-fill text-success me-2"></i>Overall Report Summary (<span id="labLangLabel">English</span>)</h3>
+              <div class="btn-group w-100 w-md-auto" role="group" aria-label="Lab Report Voice Controls">
+                <button class="btn btn-med-green rounded-start-pill px-3" onclick="playVoice('lab')"><i class="bi bi-play-fill"></i> <span data-i18n="btn_play">Play</span></button>
+                <button class="btn btn-outline-success px-3" onclick="pauseVoice()"><i class="bi bi-pause-fill"></i> <span data-i18n="btn_pause">Pause</span></button>
+                <button class="btn btn-outline-danger rounded-end-pill px-3" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> <span data-i18n="btn_stop">Stop</span></button>
+              </div>
+            </div>
+            <p id="labSummaryText" class="fs-5 mb-0"></p>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mt-3 small fw-semibold">
+            <span class="status-pill status-green"><i class="bi bi-check-circle-fill me-1"></i>Normal</span>
+            <span class="status-pill status-red"><i class="bi bi-arrow-up-circle-fill me-1"></i>High</span>
+            <span class="status-pill status-orange"><i class="bi bi-arrow-down-circle-fill me-1"></i>Low</span>
+          </div>
+        </div>
+
+        <div id="labTestsContainer" class="row g-3 mb-3"></div>
+
+        <div class="med-card p-3 p-md-4">
+          <div class="consent-box p-3 rounded-4">
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="labSaveConsent" />
+              <label class="form-check-label fw-semibold" for="labSaveConsent">I give consent to save this laboratory report summary locally on my MedVoice Dashboard.</label>
+            </div>
+            <button id="saveLabBtn" class="btn btn-med-green rounded-pill px-4 w-100 w-sm-auto" type="button"><i class="bi bi-bookmark-check me-1"></i> Save Report to Dashboard</button>
+            <div id="saveLabStatus" class="mt-2 small fw-semibold"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: MOBILE & DESKTOP DASHBOARD -->
+    <section id="view-dashboard" class="app-view d-none">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h2 class="h4 fw-bold text-primary-dark mb-0"><i class="bi bi-folder2-open me-2"></i>Your Health Dashboard</h2>
+        </div>
+        <button id="deleteAllBtn" class="btn btn-outline-danger btn-sm rounded-pill px-3" type="button"><i class="bi bi-trash3 me-1"></i> Delete All</button>
+      </div>
+
+      <div class="row g-2 g-md-3 mb-3">
+        <div class="col-4"><div class="kpi-card"><div id="kpiMedCount" class="fs-4 fw-bold text-primary">0</div><div class="small text-secondary fw-semibold">Medicines</div></div></div>
+        <div class="col-4"><div class="kpi-card"><div id="kpiLabCount" class="fs-4 fw-bold text-success">0</div><div class="small text-secondary fw-semibold">Reports</div></div></div>
+        <div class="col-4"><div class="kpi-card"><div id="kpiLangCode" class="fs-5 fw-bold text-primary-dark">EN</div><div class="small text-secondary fw-semibold">Language</div></div></div>
+      </div>
+
+      <div class="d-flex gap-2 mb-3 flex-wrap">
+        <button class="dash-tab-btn active" id="dtab-meds" onclick="switchDashboardTab('meds')"><i class="bi bi-capsule me-1"></i> Medicines</button>
+        <button class="dash-tab-btn" id="dtab-labs" onclick="switchDashboardTab('labs')"><i class="bi bi-file-earmark-medical me-1"></i> Reports</button>
+        <button class="dash-tab-btn" id="dtab-settings" onclick="switchDashboardTab('settings')"><i class="bi bi-person-gear me-1"></i> Settings</button>
+      </div>
+
+      <div id="dashSearchWrap" class="mb-3">
+        <div class="input-group">
+          <span class="input-group-text bg-white rounded-start-pill border-end-0"><i class="bi bi-search text-secondary"></i></span>
+          <input type="text" id="dashSearchInput" class="form-control rounded-end-pill border-start-0" placeholder="Search saved medicines or reports..." />
+        </div>
+      </div>
+
+      <div id="dpanel-meds" class="dash-panel">
+        <div class="med-card p-3 p-md-4"><div id="savedMedicinesList"></div></div>
+      </div>
+
+      <div id="dpanel-labs" class="dash-panel d-none">
+        <div class="med-card p-3 p-md-4"><div id="savedLabsList"></div></div>
+      </div>
+
+      <div id="dpanel-settings" class="dash-panel d-none">
+        <div class="med-card p-3 p-md-4">
+          <h3 class="h5 fw-bold mb-3"><i class="bi bi-person-gear me-2 text-primary"></i>User Profile &amp; Accessibility</h3>
+          <div class="mb-3"><label for="profileName" class="form-label fw-semibold">Display Name</label><input type="text" id="profileName" class="form-control rounded-pill" value="Guest Patient" /></div>
+          <div class="mb-3">
+            <label for="profileLanguage" class="form-label fw-semibold">Preferred Language</label>
+            <select id="profileLanguage" class="form-select rounded-pill">
+              <option value="en">English</option>
+              <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="te">తెలుగు (Telugu)</option>
+            </select>
+          </div>
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="profileLargeText" />
+            <label class="form-check-label fw-semibold" for="profileLargeText">Extra Large Text Mode (Elderly Friendly)</label>
+          </div>
+          <button id="saveProfileBtn" class="btn btn-med-primary w-100 btn-elderly" type="button"><i class="bi bi-check2-circle me-1"></i> Save Settings</button>
+          <div id="profileSaveMsg" class="small text-success fw-semibold mt-2"></div>
+          <hr class="my-4" />
+          <div class="small text-secondary"><i class="bi bi-lock-fill text-success me-1"></i><strong>Privacy Promise:</strong> Your saved records stay local and are never shared with third parties without your consent.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DEDICATED AI HEALTH ASSISTANT (Google + OpenAI Web Search) -->
+    <section id="view-assistant" class="app-view d-none">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h2 class="h4 fw-bold text-primary-dark mb-0"><i class="bi bi-robot me-2"></i>MedVoice AI Assistant</h2>
+          <p class="text-secondary small mb-0 desktop-only">Checks reliable web sources via Google Gemini &amp; OpenAI and explains in simple words.</p>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="navigateTo('home')"><i class="bi bi-arrow-left me-1"></i> Back</button>
+      </div>
+
+      <div class="med-card p-3 p-md-4">
+        <div class="row g-2 mb-3">
+          <div class="col-md-7">
+            <label for="assistantMedPicker" class="form-label fw-bold small text-secondary mb-1">Medicine Context:</label>
+            <select id="assistantMedPicker" class="form-select rounded-pill"></select>
+          </div>
+          <div class="col-md-5">
+            <label for="globalAiProvider" class="form-label fw-bold small text-secondary mb-1">AI Web Search Engine:</label>
+            <select id="globalAiProvider" class="form-select rounded-pill">
+              <option value="auto">Auto (Google Gemini + OpenAI)</option>
+              <option value="gemini">Google Gemini (Google Search)</option>
+              <option value="openai">OpenAI (Web Search)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chips-scroll mb-3">
+          <button class="chip-btn" type="button" onclick="askGlobalChip('usage')"><i class="bi bi-clock me-1"></i>Usage Recommendation</button>
+          <button class="chip-btn" type="button" onclick="askGlobalChip('side_effects')"><i class="bi bi-exclamation-circle me-1"></i>Side Effects</button>
+          <button class="chip-btn" type="button" onclick="askGlobalChip('uses')"><i class="bi bi-heart me-1"></i>Medical Uses</button>
+          <button class="chip-btn" type="button" onclick="askGlobalChip('precautions')"><i class="bi bi-shield me-1"></i>Precautions</button>
+          <button class="chip-btn" type="button" onclick="askGlobalChip('doctor')"><i class="bi bi-hospital me-1"></i>When to see a doctor?</button>
+        </div>
+
+        <div id="globalChatLog" class="ai-chat-log p-3 bg-light rounded-4 mb-3" style="min-height: 240px;"></div>
+
+        <div class="input-group">
+          <button id="globalMicBtn" class="btn btn-outline-primary rounded-start-pill px-3" type="button" title="Speak"><i class="bi bi-mic-fill"></i></button>
+          <input type="text" id="globalAiInput" class="form-control" placeholder="Ask any day-to-day doubt..." />
+          <button id="globalAiSendBtn" class="btn btn-med-primary rounded-end-pill px-4" type="button"><i class="bi bi-send-fill"></i></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Record Detail Modal -->
+  <div class="modal fade" id="recordDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content rounded-4">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-primary-dark" id="modalRecordTitle">Saved Record</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="modalRecordBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-med-primary rounded-pill" id="modalListenBtn"><i class="bi bi-volume-up me-1"></i> Listen</button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Mobile Bottom App Navigation -->
+  <nav class="mobile-bottom-nav phone-only-flex" aria-label="Mobile Navigation">
+    <button class="mobile-nav-item active" id="mnav-home" onclick="navigateTo('home')"><i class="bi bi-house-heart-fill"></i><span>Home</span></button>
+    <button class="mobile-nav-item" id="mnav-medicine" onclick="navigateTo('medicine')"><i class="bi bi-capsule"></i><span>Scan</span></button>
+    <button class="mobile-nav-item" id="mnav-lab" onclick="navigateTo('lab')"><i class="bi bi-file-earmark-medical"></i><span>Lab</span></button>
+    <button class="mobile-nav-item" id="mnav-assistant" onclick="navigateTo('assistant')"><i class="bi bi-robot"></i><span>AI Help</span></button>
+    <button class="mobile-nav-item" id="mnav-dashboard" onclick="navigateTo('dashboard')"><i class="bi bi-folder2-open"></i><span>Saved</span></button>
+  </nav>
+
+  <audio id="voiceAudioPlayer" class="d-none"></audio>
+
+  <footer class="med-footer py-4 mt-5 desktop-only">
+    <div class="container text-center">
+      <p class="fw-bold mb-1 text-primary-dark">MedVoice – Your Personal Medicine &amp; Lab Report Explainer</p>
+      <p class="small text-secondary mb-0">MedVoice is an educational healthcare assistance tool. It does not replace professional medical advice, diagnosis or treatment. Always consult a qualified healthcare professional before making medical decisions.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script>
+    const API_BASE = window.location.port === "8000" ? "" : "http://localhost:8000";
+
+    const LANGUAGE_LABELS = {
+      en: "English", kn: "ಕನ್ನಡ (Kannada)", hi: "हिन्दी (Hindi)", ta: "தமிழ் (Tamil)", te: "తెలుగు (Telugu)"
+    };
+
+    const UI_STRINGS = {
+      en: {
+        nav_home: "Home", nav_medicine: "Scan Medicine", nav_lab: "Lab Report", nav_dashboard: "Saved Reports", nav_assistant: "AI Assistant",
+        btn_saved: "View Previously Saved Reports", btn_ask_ai: "Ask MedVoice AI Assistant",
+        phone_tile_snap: "Snap Strip", phone_tile_lab: "Lab Report", phone_tile_ai: "Ask AI Helper", phone_tile_saved: "Saved Reports",
+        card_med_title: "1. Scan Medicine Strip", btn_scan_med: "Scan Medicine Strip",
+        card_lab_title: "2. Upload Lab Report", btn_upload_lab: "Upload Lab Report",
+        verified_match: "Verified Medicine Match", simple_exp_title: "Simple Explanation",
+        btn_play: "Play", btn_pause: "Pause", btn_stop: "Stop",
+        lbl_usage_rec: "Usage Recommendation & Safe Timing", lbl_use: "General Medical Use",
+        lbl_ingredients: "Active Ingredients", lbl_side_effects: "Common Side Effects",
+        lbl_precautions: "Important Precautions", lbl_storage: "Storage Instructions",
+        ai_box_title: "Ask MedVoice AI About This Tablet",
+        ai_box_sub: "Tap a quick doubt below or ask by typing / speaking with the microphone.",
+        chip_usage: "Usage Recommendation", chip_side_effects: "Side Effects", chip_uses: "Uses", chip_precautions: "Precautions", chip_missed: "Missed Dose?"
+      },
+      kn: {
+        nav_home: "ಮುಖಪುಟ", nav_medicine: "ಔಷಧಿ ಸ್ಕ್ಯಾನ್", nav_lab: "ಲ್ಯಾಬ್ ವರದಿ", nav_dashboard: "ಉಳಿಸಿದ ವರದಿಗಳು", nav_assistant: "AI ಸಹಾಯಕ",
+        btn_saved: "ಉಳಿಸಿದ ವರದಿಗಳನ್ನು ನೋಡಿ", btn_ask_ai: "MedVoice AI ಸಹಾಯಕರನ್ನು ಕೇಳಿ",
+        phone_tile_snap: "ಸ್ಟ್ರಿಪ್ ಸ್ಕ್ಯಾನ್", phone_tile_lab: "ಲ್ಯಾಬ್ ವರದಿ", phone_tile_ai: "AI ಸಹಾಯಕ", phone_tile_saved: "ಉಳಿಸಿದ ವರದಿ",
+        card_med_title: "1. ಔಷಧಿ ಸ್ಟ್ರಿಪ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ", btn_scan_med: "ಔಷಧಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
+        card_lab_title: "2. ಲ್ಯಾಬ್ ವರದಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ", btn_upload_lab: "ಲ್ಯಾಬ್ ವರದಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+        verified_match: "ದೃಢೀಕರಿಸಿದ ಔಷಧಿ", simple_exp_title: "ಸರಳ ವಿವರಣೆ",
+        btn_play: "ಕೇಳಿ", btn_pause: "ನಿಲ್ಲಿಸಿ", btn_stop: "ಬಂದ್",
+        lbl_usage_rec: "ಬಳಕೆಯ ಸಲಹೆ ಮತ್ತು ಸುರಕ್ಷಿತ ಸಮಯ", lbl_use: "ಸಾಮಾನ್ಯ ವೈದ್ಯಕೀಯ ಬಳಕೆ",
+        lbl_ingredients: "ಸಕ್ರಿಯ ಘಟಕಗಳು", lbl_side_effects: "ಸಾಮಾನ್ಯ ಅಡ್ಡ ಪರಿಣಾಮಗಳು",
+        lbl_precautions: "ಮುಖ್ಯ ಎಚ್ಚರಿಕೆಗಳು", lbl_storage: "ಸಂಗ್ರಹಣೆ ಸೂಚನೆಗಳು",
+        ai_box_title: "ಈ ಮಾತ್ರೆಯ ಬಗ್ಗೆ MedVoice AI ಯನ್ನು ಕೇಳಿ",
+        ai_box_sub: "ಕೆಳಗಿನ ಪ್ರಶ್ನೆಯನ್ನು ಒತ್ತಿ ಅಥವಾ ಟೈಪ್ / ಮೈಕ್ ಮೂಲಕ ಕೇಳಿ.",
+        chip_usage: "ಬಳಕೆಯ ಸಲಹೆ", chip_side_effects: "ಅಡ್ಡ ಪರಿಣಾಮಗಳು", chip_uses: "ಬಳಕೆ", chip_precautions: "ಎಚ್ಚರಿಕೆಗಳು", chip_missed: "ಡೋಸ್ ತಪ್ಪಿದರೆ?"
+      },
+      hi: {
+        nav_home: "होम", nav_medicine: "दवा स्कैन", nav_lab: "लैब रिपोर्ट", nav_dashboard: "सहेजी गई रिपोर्ट", nav_assistant: "AI सहायक",
+        btn_saved: "पहले से सहेजी गई रिपोर्ट देखें", btn_ask_ai: "MedVoice AI सहायक से पूछें",
+        phone_tile_snap: "दवा स्कैन", phone_tile_lab: "लैब रिपोर्ट", phone_tile_ai: "AI सहायक", phone_tile_saved: "सहेजी गई",
+        card_med_title: "1. दवा की पट्टी स्कैन करें", btn_scan_med: "दवा स्कैन करें",
+        card_lab_title: "2. लैब रिपोर्ट अपलोड करें", btn_upload_lab: "लैब रिपोर्ट अपलोड करें",
+        verified_match: "सत्यापित दवा मिलान", simple_exp_title: "सरल व्याख्या",
+        btn_play: "सुनें", btn_pause: "रोकें", btn_stop: "बंद करें",
+        lbl_usage_rec: "उपयोग की सलाह और सुरक्षित समय", lbl_use: "सामान्य उपयोग",
+        lbl_ingredients: "मुख्य तत्व", lbl_side_effects: "सामान्य दुष्प्रभाव",
+        lbl_precautions: "जरूरी सावधानियां", lbl_storage: "रख-रखाव के निर्देश",
+        ai_box_title: "इस गोली के बारे में MedVoice AI से पूछें",
+        ai_box_sub: "नीचे दिए गए बटन दबाएं या टाइप / माइक से अपना सवाल पूछें।",
+        chip_usage: "उपयोग सलाह", chip_side_effects: "दुष्प्रभाव", chip_uses: "उपयोग", chip_precautions: "सावधानियां", chip_missed: "खुराक छूट जाए?"
+      },
+      ta: {
+        nav_home: "முகப்பு", nav_medicine: "மருந்து ஸ்கேன்", nav_lab: "ஆய்வக அறிக்கை", nav_dashboard: "சேமித்தவை", nav_assistant: "AI உதவியாளர்",
+        btn_saved: "சேமித்த அறிக்கைகளைப் பார்க்கவும்", btn_ask_ai: "MedVoice AI உதவியாளரிடம் கேளுங்கள்",
+        phone_tile_snap: "ஸ்கேன்", phone_tile_lab: "ஆய்வக அறிக்கை", phone_tile_ai: "AI உதவி", phone_tile_saved: "சேமித்தவை",
+        card_med_title: "1. மருந்து அட்டையை ஸ்கேன் செய்யவும்", btn_scan_med: "மருந்து ஸ்கேன்",
+        card_lab_title: "2. ஆய்வக அறிக்கையை பதிவேற்றவும்", btn_upload_lab: "அறிக்கை பதிவேற்றவும்",
+        verified_match: "சரிபார்க்கப்பட்ட மருந்து", simple_exp_title: "எளிய விளக்கம்",
+        btn_play: "கேளுங்கள்", btn_pause: "நிறுத்து", btn_stop: "முடி",
+        lbl_usage_rec: "பயன்பாட்டு பரிந்துரை & நேரம்", lbl_use: "மருத்துவ பயன்",
+        lbl_ingredients: "செயலில் உள்ள பொருட்கள்", lbl_side_effects: "பொதுவான பக்க விளைவுகள்",
+        lbl_precautions: "முக்கிய எச்சரிக்கைகள்", lbl_storage: "சேமிப்பு வழிமுறைகள்",
+        ai_box_title: "இந்த மாத்திரையைப் பற்றி MedVoice AI-யிடம் கேளுங்கள்",
+        ai_box_sub: "கீழே உள்ள கேள்வியை அழுத்தவும் அல்லது தட்டச்சு / மைக் மூலம் கேட்கவும்.",
+        chip_usage: "பயன்பாட்டு முறை", chip_side_effects: "பக்க விளைவுகள்", chip_uses: "பயன்கள்", chip_precautions: "எச்சரிக்கைகள்", chip_missed: "மறந்தால்?"
+      },
+      te: {
+        nav_home: "హోమ్", nav_medicine: "మందుల స్కాన్", nav_lab: "ల్యాబ్ రిపోర్ట్", nav_dashboard: "సేవ్ చేసినవి", nav_assistant: "AI సహాయకుడు",
+        btn_saved: "సేవ్ చేసిన రిపోర్ట్‌లను చూడండి", btn_ask_ai: "MedVoice AI సహాయకుడిని అడగండి",
+        phone_tile_snap: "స్కాన్", phone_tile_lab: "ల్యాబ్ రిపోర్ట్", phone_tile_ai: "AI సహాయం", phone_tile_saved: "సేవ్ చేసినవి",
+        card_med_title: "1. మందుల స్ట్రిప్ స్కాన్ చేయండి", btn_scan_med: "మందుల స్కాన్",
+        card_lab_title: "2. ల్యాబ్ రిపోర్ట్ అప్‌లోడ్ చేయండి", btn_upload_lab: "ల్యాబ్ రిపోర్ట్ అప్‌లోడ్ చేయండి",
+        verified_match: "ధృవీకరించిన మందు", simple_exp_title: "సులభ వివరణ",
+        btn_play: "వినండి", btn_pause: "ఆపండి", btn_stop: "పూర్తిగా ఆపు",
+        lbl_usage_rec: "వాడే విధానం & సురక్షిత సమయం", lbl_use: "సాధారణ వైద్య ఉపయోగం",
+        lbl_ingredients: "ప్రధాన పదార్థాలు", lbl_side_effects: "సాధారణ దుష్ప్రభావాలు",
+        lbl_precautions: "ముఖ్యమైన జాగ్రత్తలు", lbl_storage: "నిల్వ సూచనలు",
+        ai_box_title: "ఈ టాబ్లెట్ గురించి MedVoice AI ని అడగండి",
+        ai_box_sub: "క్రింది బటన్ నొక్కండి లేదా టైప్ / మైక్ ద్వారా సందేహం అడగండి.",
+        chip_usage: "వాడే విధానం", chip_side_effects: "దుష్ప్రభావాలు", chip_uses: "ఉపయోగాలు", chip_precautions: "జాగ్రత్తలు", chip_missed: "డోస్ మర్చిపోతే?"
+      }
+    };
+
+    const BUILTIN_MEDICINES = [
+      { medicine_name: "Paracetamol (Acetaminophen)", sample_brand: "Dolo-650 / Crocin / Calpol", sample_strength: "650 mg", aliases: ["paracetamol", "acetaminophen", "dolo", "crocin", "calpol", "pacimol", "p500", "p650", "sumo"], general_use: "Relieves mild to moderate pain (headache, body ache, toothache) and reduces fever.", usage_recommendation: "Take only the dose advised by your doctor (can be taken with or without food). Leave at least 4 to 6 hours between doses and do not exceed daily limits.", active_ingredients: ["Paracetamol (Acetaminophen)"], common_side_effects: ["Nausea", "Mild stomach upset", "Allergic skin rash (rare)"], important_precautions: ["Do not exceed the recommended daily dose; excess paracetamol can harm the liver.", "Check other cold/pain medicines so you do not double-dose paracetamol.", "Consult your doctor if you have liver disease."], storage_instructions: "Store below 25°C to 30°C in a cool, dry place." },
+      { medicine_name: "Aceclofenac + Paracetamol", sample_brand: "Zerodol-P / Hifenac-P", sample_strength: "100 mg + 325 mg", aliases: ["zerodol", "hifenac", "aceclofenac", "dolokind"], general_use: "Relieves joint pain, arthritis discomfort, back pain, muscle ache, and dental pain.", usage_recommendation: "Usually recommended to take after meals with a full glass of water to protect the stomach lining. Follow your doctor's prescribed duration.", active_ingredients: ["Aceclofenac", "Paracetamol"], common_side_effects: ["Acidity or stomach discomfort", "Nausea", "Dizziness"], important_precautions: ["Take with or right after food to protect your stomach.", "Consult your doctor if you have stomach ulcers, kidney issues, or high blood pressure."], storage_instructions: "Store below 25°C away from moisture and sunlight." },
+      { medicine_name: "Diclofenac Sodium / Potassium", sample_brand: "Voveran / Reactin", sample_strength: "50 mg", aliases: ["diclofenac", "voveran", "reactin", "dynapar", "jonac"], general_use: "Painkiller and anti-inflammatory used for joint pain, sprains, backache, and arthritis.", usage_recommendation: "Take strictly after food or milk as prescribed to minimize stomach irritation. Use for the shortest duration advised by your doctor.", active_ingredients: ["Diclofenac"], common_side_effects: ["Stomach upset", "Acidity", "Nausea"], important_precautions: ["Take after food to prevent stomach irritation.", "Consult your doctor if you have kidney, heart, or ulcer history."], storage_instructions: "Store below 30°C in a dry place." },
+      { medicine_name: "Ibuprofen + Paracetamol", sample_brand: "Combiflam / Ibugesic Plus", sample_strength: "400 mg + 325 mg", aliases: ["combiflam", "ibuprofen", "ibugesic", "brufen"], general_use: "Used for body pain, muscle pain, toothache, joint pain, and fever.", usage_recommendation: "Always take after food or a snack as prescribed to avoid acidity or stomach discomfort.", active_ingredients: ["Ibuprofen", "Paracetamol"], common_side_effects: ["Heartburn", "Stomach upset", "Nausea"], important_precautions: ["Always take after a meal or snack to avoid stomach irritation.", "Avoid if you have stomach ulcers, kidney disease, or aspirin allergy."], storage_instructions: "Store at room temperature below 30°C in a dry place." },
+      { medicine_name: "Mefenamic Acid (+ Dicyclomine)", sample_brand: "Meftal-Spas / Meftal", sample_strength: "250 mg / 500 mg", aliases: ["meftal", "mefenamic", "dicyclomine", "cyclopam"], general_use: "Relieves stomach cramps, period pain (dysmenorrhea), and spasmodic abdominal pain.", usage_recommendation: "Take after meals with water as prescribed by your doctor.", active_ingredients: ["Mefenamic Acid"], common_side_effects: ["Dry mouth", "Stomach upset", "Dizziness"], important_precautions: ["Take after meals and stay hydrated.", "Consult a doctor if stomach pain is severe or persistent."], storage_instructions: "Store below 25°C away from light." },
+      { medicine_name: "Metformin Hydrochloride", sample_brand: "Glycomet / Glucophage", sample_strength: "500 mg", aliases: ["metformin", "glycomet", "glucophage", "obimet", "cetapin"], general_use: "Helps control high blood sugar levels in people with type 2 diabetes.", usage_recommendation: "Commonly taken with or immediately after meals to reduce stomach upset. Take at the same times every day as prescribed.", active_ingredients: ["Metformin Hydrochloride"], common_side_effects: ["Stomach upset", "Nausea", "Mild diarrhea", "Metallic taste"], important_precautions: ["Usually taken with or right after meals.", "Never stop diabetes medicine without speaking to your doctor."], storage_instructions: "Store at room temperature (15°C to 30°C) in a dry place." },
+      { medicine_name: "Glimepiride + Metformin", sample_brand: "Glycomet-GP / Amaryl-M / Gemer", sample_strength: "2 mg + 500 mg", aliases: ["glycomet gp", "glimepiride", "amaryl", "gemer", "glimisave"], general_use: "Combination medicine used to control blood sugar in type 2 diabetes.", usage_recommendation: "Usually taken just before or with the first main meal of the day as prescribed. Never skip meals after taking this tablet.", active_ingredients: ["Glimepiride", "Metformin Hydrochloride"], common_side_effects: ["Low blood sugar (sweating, shakiness)", "Nausea", "Stomach upset"], important_precautions: ["Do not skip meals after taking this medicine, as blood sugar can drop too low.", "Keep a source of quick sugar nearby if advised by your doctor."], storage_instructions: "Store below 30°C away from moisture." },
+      { medicine_name: "Atorvastatin", sample_brand: "Atorva / Tonact / Lipitor", sample_strength: "10 mg", aliases: ["atorvastatin", "atorva", "lipitor", "tonact", "storvas", "atocor"], general_use: "Lowers high cholesterol and triglycerides to help protect heart and blood vessels.", usage_recommendation: "Usually taken once daily (often in the evening or at bedtime, with or without food) as directed by your doctor.", active_ingredients: ["Atorvastatin Calcium"], common_side_effects: ["Mild muscle aches", "Joint discomfort", "Mild indigestion"], important_precautions: ["Contact your doctor promptly if you notice unexplained muscle pain or weakness.", "Limit grapefruit juice and excessive alcohol."], storage_instructions: "Store at room temperature (20°C to 25°C) in the blister strip." },
+      { medicine_name: "Rosuvastatin", sample_brand: "Rosuvas / Rozavel / Crestor", sample_strength: "10 mg", aliases: ["rosuvastatin", "rosuvas", "rozavel", "crestor", "rosukem", "rozeday"], general_use: "Used to reduce bad cholesterol (LDL) and triglycerides and raise good cholesterol (HDL).", usage_recommendation: "Taken once daily at any fixed time of day (with or without food) as prescribed by your doctor.", active_ingredients: ["Rosuvastatin Calcium"], common_side_effects: ["Headache", "Muscle ache", "Mild stomach discomfort"], important_precautions: ["Report unusual muscle pain or dark urine to your doctor right away.", "Continue healthy diet and regular lipid profile tests."], storage_instructions: "Store below 25°C in a cool, dry place." },
+      { medicine_name: "Amlodipine", sample_brand: "Amlopres / Stamlo / Amlong", sample_strength: "5 mg", aliases: ["amlodipine", "amlopres", "stamlo", "norvasc", "amlong", "amlodac", "amlokind"], general_use: "Treats high blood pressure and chest pain (angina) by relaxing blood vessels.", usage_recommendation: "Take once daily at the same time each day (with or without food) as prescribed. Do not stop suddenly.", active_ingredients: ["Amlodipine Besylate"], common_side_effects: ["Ankle or foot swelling", "Dizziness", "Flushing", "Fatigue"], important_precautions: ["Stand up slowly from sitting or lying positions to avoid dizziness.", "Do not stop blood pressure tablets suddenly without consulting your doctor."], storage_instructions: "Store below 30°C protected from light and moisture." },
+      { medicine_name: "Telmisartan", sample_brand: "Telma / Telmikind / Tazloc", sample_strength: "40 mg", aliases: ["telmisartan", "telma", "telmikind", "tazloc", "cresar", "micardis", "telsartan"], general_use: "Used to treat high blood pressure and help protect heart and kidney health.", usage_recommendation: "Taken once daily at the same time each day (with or without food) as directed by your doctor.", active_ingredients: ["Telmisartan"], common_side_effects: ["Mild dizziness", "Back pain", "Sinus discomfort"], important_precautions: ["Check blood pressure and kidney/potassium tests regularly as advised.", "Not safe during pregnancy."], storage_instructions: "Store in original blister pack below 30°C; sensitive to moisture." },
+      { medicine_name: "Telmisartan + Amlodipine", sample_brand: "Telma-AM / Telmikind-AM", sample_strength: "40 mg + 5 mg", aliases: ["telma am", "telmikind am", "tazloc am", "cresar am", "telvas am"], general_use: "Dual blood pressure medicine that relaxes blood vessels to keep BP controlled.", usage_recommendation: "Take once daily at the same fixed time every day as prescribed, and monitor blood pressure regularly.", active_ingredients: ["Telmisartan", "Amlodipine"], common_side_effects: ["Ankle swelling", "Dizziness", "Fatigue"], important_precautions: ["Take at the same time every day; do not stop suddenly.", "Avoid potassium supplements unless prescribed."], storage_instructions: "Store below 30°C in original moisture-resistant blister strip." },
+      { medicine_name: "Losartan Potassium", sample_brand: "Losar / Repace / Cozaar", sample_strength: "50 mg", aliases: ["losartan", "losar", "repace", "cozaar", "losacar"], general_use: "Used to lower high blood pressure and help protect kidneys in diabetic patients.", usage_recommendation: "Take daily at the time prescribed by your doctor, with or without food.", active_ingredients: ["Losartan Potassium"], common_side_effects: ["Dizziness", "Fatigue", "Nasal congestion"], important_precautions: ["Monitor blood pressure and potassium levels as advised.", "Not safe during pregnancy."], storage_instructions: "Store below 30°C away from light." },
+      { medicine_name: "Aspirin (Low Dose)", sample_brand: "Ecosprin 75 / Loprin", sample_strength: "75 mg", aliases: ["ecosprin", "aspirin", "loprin", "disprin", "acetylsalicylic"], general_use: "In low doses (75 mg / 150 mg), helps prevent blood clots and reduce heart attack or stroke risk.", usage_recommendation: "Usually taken once daily after a meal with water as advised by your cardiologist or doctor.", active_ingredients: ["Acetylsalicylic Acid (Aspirin)"], common_side_effects: ["Stomach irritation", "Heartburn", "Easy bruising"], important_precautions: ["Do not stop prescribed heart-protective aspirin without consulting your doctor.", "Seek medical advice if you notice black stools or unusual bleeding."], storage_instructions: "Store below 25°C in a tightly sealed dry strip." },
+      { medicine_name: "Clopidogrel", sample_brand: "Clopilet / Plavix / Deplatt", sample_strength: "75 mg", aliases: ["clopidogrel", "clopilet", "plavix", "deplatt", "clopitab"], general_use: "An antiplatelet blood thinner that prevents harmful blood clots.", usage_recommendation: "Taken once daily with or without food as prescribed by your doctor. Never stop without medical guidance.", active_ingredients: ["Clopidogrel Bisulfate"], common_side_effects: ["Easy bruising", "Mild nosebleed or gum bleeding", "Stomach upset"], important_precautions: ["Inform your dentist or surgeon before any procedure.", "Do not stop taking it without your cardiologist's advice."], storage_instructions: "Store below 25°C in a dry place." },
+      { medicine_name: "Levothyroxine Sodium", sample_brand: "Thyronorm / Eltroxin", sample_strength: "50 mcg", aliases: ["levothyroxine", "thyronorm", "eltroxin", "thyrox", "synthroid"], general_use: "Replaces thyroid hormone in people with an underactive thyroid gland (hypothyroidism).", usage_recommendation: "Recommended to take early morning on an empty stomach with plain water, 30 to 60 minutes before breakfast or tea/coffee.", active_ingredients: ["Levothyroxine Sodium"], common_side_effects: ["Usually well tolerated; excess dose may cause fast heartbeat or sweating"], important_precautions: ["Take early morning on an empty stomach with water, 30–60 minutes before breakfast.", "Keep a 4-hour gap from calcium, iron, or antacid tablets."], storage_instructions: "Store below 25°C in a dry, light-resistant container." },
+      { medicine_name: "Pantoprazole", sample_brand: "Pan-40 / Pantocid", sample_strength: "40 mg", aliases: ["pantoprazole", "pan40", "pan 40", "pantocid", "pantodac", "protonix"], general_use: "Lowers excess stomach acid to treat acidity, heartburn, and acid reflux.", usage_recommendation: "Swallow whole (do not crush or chew) about 30 to 60 minutes before breakfast, as advised by your doctor.", active_ingredients: ["Pantoprazole Sodium"], common_side_effects: ["Headache", "Mild gas", "Mild diarrhea"], important_precautions: ["Swallow whole—do not crush or chew.", "Usually taken 30–60 minutes before breakfast."], storage_instructions: "Store below 25°C in a dry place." },
+      { medicine_name: "Pantoprazole + Domperidone", sample_brand: "Pan-D / Pantocid DSR", sample_strength: "40 mg + 30 mg", aliases: ["pand", "pan d", "pantocid dsr", "pantodac dsr", "domperidone"], general_use: "Relieves acidity, heartburn, bloating, and nausea by reducing acid and aiding digestion.", usage_recommendation: "Swallow the capsule whole on an empty stomach 30 to 60 minutes before breakfast as prescribed.", active_ingredients: ["Pantoprazole", "Domperidone"], common_side_effects: ["Dry mouth", "Headache", "Mild dizziness"], important_precautions: ["Take on an empty stomach before breakfast.", "Inform your doctor if you have heart rhythm problems."], storage_instructions: "Store below 25°C away from moisture." },
+      { medicine_name: "Rabeprazole (+ Domperidone)", sample_brand: "Razo / Razo-D / Rabekind", sample_strength: "20 mg", aliases: ["rabeprazole", "razo", "rabekind", "happi", "veloz", "rablet"], general_use: "Reduces stomach acid for GERD, heartburn, gastritis, and stomach ulcers.", usage_recommendation: "Take before breakfast with water as prescribed; swallow whole.", active_ingredients: ["Rabeprazole Sodium"], common_side_effects: ["Mild headache", "Stomach gas", "Dry mouth"], important_precautions: ["Take before breakfast as advised.", "Consult your doctor for long-term daily acid medicine use."], storage_instructions: "Store below 25°C away from moisture." },
+      { medicine_name: "Omeprazole", sample_brand: "Omez / Lomac", sample_strength: "20 mg", aliases: ["omeprazole", "omez", "prilosec", "lomac", "ocid"], general_use: "Reduces stomach acid; used for heartburn, acid reflux, and stomach ulcers.", usage_recommendation: "Usually taken on an empty stomach 30 to 60 minutes before breakfast.", active_ingredients: ["Omeprazole"], common_side_effects: ["Headache", "Bloating", "Nausea"], important_precautions: ["Take before meals as directed.", "Long-term daily use should be reviewed by your doctor."], storage_instructions: "Store below 25°C protected from moisture." },
+      { medicine_name: "Ondansetron", sample_brand: "Emeset / Vomikind / Ondem", sample_strength: "4 mg", aliases: ["ondansetron", "emeset", "vomikind", "ondem", "zofran"], general_use: "Used to prevent and treat nausea and vomiting.", usage_recommendation: "Take strictly as prescribed by your doctor, with small sips of water.", active_ingredients: ["Ondansetron"], common_side_effects: ["Mild headache", "Constipation"], important_precautions: ["Stay hydrated with small sips of water/ORS if vomiting.", "Consult a doctor if vomiting persists or causes weakness."], storage_instructions: "Store below 30°C away from light." },
+      { medicine_name: "Amoxicillin + Clavulanic Acid", sample_brand: "Augmentin 625 / Moxikind-CV", sample_strength: "625 mg", aliases: ["augmentin", "amoxicillin", "amoxycillin", "clavulanate", "moxikind", "clavam"], general_use: "Antibiotic used to treat bacterial infections of the throat, ear, chest, or urinary tract.", usage_recommendation: "Usually taken at the start of a meal to reduce stomach upset. Complete the entire prescribed course even if you feel better early.", active_ingredients: ["Amoxicillin", "Clavulanic Acid"], common_side_effects: ["Nausea", "Mild diarrhea", "Stomach discomfort", "Skin rash"], important_precautions: ["Always finish the full prescribed antibiotic course.", "Do not use if allergic to penicillin antibiotics."], storage_instructions: "Store below 25°C in a cool, dry place." },
+      { medicine_name: "Azithromycin", sample_brand: "Azithral 500 / Azee 500", sample_strength: "500 mg", aliases: ["azithromycin", "azithral", "azee", "zithromax", "aziwok"], general_use: "Antibiotic used for bacterial respiratory, throat, ear, or skin infections.", usage_recommendation: "Take once daily at the same time (with or without food) for the exact number of days prescribed by your doctor.", active_ingredients: ["Azithromycin"], common_side_effects: ["Stomach cramps", "Nausea", "Loose stools"], important_precautions: ["Only use antibiotics prescribed by a qualified doctor.", "Inform your doctor if you have heart rhythm or liver conditions."], storage_instructions: "Store at room temperature (15°C to 30°C)." },
+      { medicine_name: "Cefixime", sample_brand: "Taxim-O / Zifi 200 / Cefolac", sample_strength: "200 mg", aliases: ["cefixime", "taxim", "zifi", "cefolac", "mahacef"], general_use: "Cephalosporin antibiotic used for bacterial urinary, throat, ear, and respiratory infections.", usage_recommendation: "Take at evenly spaced intervals as prescribed (with or after food if stomach feels upset) and finish the full course.", active_ingredients: ["Cefixime"], common_side_effects: ["Mild diarrhea", "Stomach upset", "Nausea"], important_precautions: ["Complete the full prescribed antibiotic course.", "Tell your doctor if you are allergic to penicillin or cephalosporin antibiotics."], storage_instructions: "Store below 25°C in a cool, dry place." },
+      { medicine_name: "Cetirizine", sample_brand: "Cetzine / Okacet / Alerid", sample_strength: "10 mg", aliases: ["cetirizine", "cetzine", "okacet", "zyrtec", "alerid"], general_use: "Antihistamine that relieves sneezing, runny nose, watery eyes, and skin allergy.", usage_recommendation: "Often taken once daily in the evening or before bedtime because it may cause mild drowsiness.", active_ingredients: ["Cetirizine Hydrochloride"], common_side_effects: ["Mild drowsiness", "Dry mouth", "Fatigue"], important_precautions: ["Be careful driving if it makes you sleepy.", "Consult your doctor if you have kidney disease."], storage_instructions: "Store below 25°C in a dry place." },
+      { medicine_name: "Fexofenadine", sample_brand: "Allegra 120 / 180", sample_strength: "120 mg / 180 mg", aliases: ["fexofenadine", "allegra", "fexova"], general_use: "Non-drowsy antihistamine for sneezing, runny nose, hay fever, and skin hives.", usage_recommendation: "Take with plain water as prescribed—avoid taking with fruit juices (orange, apple, or grapefruit).", active_ingredients: ["Fexofenadine Hydrochloride"], common_side_effects: ["Mild headache", "Occasional fatigue"], important_precautions: ["Take with water—avoid fruit juices as they lower absorption."], storage_instructions: "Store below 25°C in a dry place." },
+      { medicine_name: "Montelukast + Levocetirizine", sample_brand: "Montair LC / Telekast-L", sample_strength: "10 mg + 5 mg", aliases: ["montair", "montelukast", "levocetirizine", "telekast", "montek"], general_use: "Relieves allergic rhinitis, sneezing, blocked nose, and mild allergy-related breathing symptoms.", usage_recommendation: "Usually taken once daily in the evening as advised by your doctor.", active_ingredients: ["Montelukast Sodium", "Levocetirizine"], common_side_effects: ["Mild sleepiness", "Dry mouth", "Headache"], important_precautions: ["Usually taken in the evening or as prescribed.", "Consult your doctor if you notice mood or sleep changes."], storage_instructions: "Store below 25°C protected from light and moisture." },
+      { medicine_name: "Calcium + Vitamin D3", sample_brand: "Shelcal 500 / Gemcal / Cipcal", sample_strength: "500 mg + 250 IU", aliases: ["shelcal", "gemcal", "cipcal", "calcium", "cholecalciferol"], general_use: "Supports strong bones and teeth and helps treat or prevent calcium and Vitamin D deficiency.", usage_recommendation: "Usually taken after a meal for better absorption. Keep a 2-to-4 hour gap from thyroid or iron tablets.", active_ingredients: ["Elemental Calcium", "Vitamin D3 (Cholecalciferol)"], common_side_effects: ["Mild constipation", "Bloating", "Gas"], important_precautions: ["Keep a 2-to-4 hour gap from thyroid (levothyroxine) or iron tablets.", "Consult your doctor if you have kidney stones."], storage_instructions: "Store in a cool, dry place below 25°C." },
+      { medicine_name: "Vitamin B-Complex + Vitamin B12", sample_brand: "Neurobion Forte / Becosules", sample_strength: "Multivitamin", aliases: ["neurobion", "becosules", "methylcobalamin", "mecobalamin", "cobadex"], general_use: "Supports nerve health, energy metabolism, and helps manage Vitamin B12 or B-complex deficiency.", usage_recommendation: "Usually taken once daily after breakfast or lunch with water as advised.", active_ingredients: ["Vitamin B1", "Vitamin B6", "Vitamin B12"], common_side_effects: ["Harmless bright yellow urine", "Mild stomach upset"], important_precautions: ["Do not exceed the daily recommended supplement dose.", "Discuss persistent tingling or numbness with your doctor."], storage_instructions: "Store below 25°C away from direct sunlight." },
+      { medicine_name: "Pregabalin + Methylcobalamin", sample_brand: "Pregaba-M / Maxgalin-M / Lyrica", sample_strength: "75 mg + 750 mcg", aliases: ["pregabalin", "pregaba", "maxgalin", "lyrica", "nervisign"], general_use: "Used for nerve pain (tingling, burning, diabetic neuropathy, or sciatica).", usage_recommendation: "Usually taken at bedtime or as prescribed, as it may cause drowsiness. Do not stop abruptly.", active_ingredients: ["Pregabalin", "Methylcobalamin"], common_side_effects: ["Drowsiness", "Dizziness", "Mild weight gain"], important_precautions: ["Avoid driving until you know how sleepy it makes you.", "Do not stop suddenly without consulting your doctor."], storage_instructions: "Store below 25°C in a dry place." },
+      { medicine_name: "Iron + Folic Acid", sample_brand: "Autrin / Orofer XT / Livogen", sample_strength: "100 mg + 1.5 mg", aliases: ["autrin", "orofer", "livogen", "ferrous", "folic acid", "fefol"], general_use: "Treats and prevents iron-deficiency anemia and supports red blood cell production.", usage_recommendation: "Take with water (avoid tea, coffee, milk, or calcium within 2 hours). If it upsets your stomach, ask your doctor about taking after food.", active_ingredients: ["Elemental Iron", "Folic Acid"], common_side_effects: ["Dark/black stools (harmless)", "Mild constipation", "Stomach upset"], important_precautions: ["Keep a gap from milk, tea, coffee, calcium, or thyroid tablets for best absorption."], storage_instructions: "Store below 25°C away from moisture." },
+      { medicine_name: "Furosemide", sample_brand: "Lasix", sample_strength: "40 mg", aliases: ["lasix", "furosemide", "frusemide"], general_use: "A water pill (diuretic) that reduces excess fluid swelling (edema) and helps manage blood pressure.", usage_recommendation: "Usually recommended in the morning (before 4 PM) so extra urination does not disturb nighttime sleep.", active_ingredients: ["Furosemide"], common_side_effects: ["Frequent urination", "Dizziness", "Thirst", "Low potassium"], important_precautions: ["Often taken in the morning so frequent urination does not disturb sleep.", "Stand up slowly and get electrolytes/kidney tests checked as advised."], storage_instructions: "Store below 25°C protected from light." },
+      { medicine_name: "Salbutamol (Albuterol)", sample_brand: "Asthalin", sample_strength: "4 mg / Inhaler", aliases: ["asthalin", "salbutamol", "albuterol", "ventolin"], general_use: "Relaxes airway muscles to quickly relieve wheezing, chest tightness, and shortness of breath in asthma or COPD.", usage_recommendation: "Use strictly according to your doctor's asthma action plan; seek urgent medical care if breathing does not ease.", active_ingredients: ["Salbutamol Sulfate"], common_side_effects: ["Mild hand tremors", "Fast heartbeat", "Nervousness"], important_precautions: ["Seek urgent medical care if your inhaler does not relieve breathing difficulty.", "Do not exceed prescribed puffs or tablet doses."], storage_instructions: "Store below 30°C away from direct heat or sunlight." }
+    ];
+
+    const state = {
+      language: "en", medBlob: null, medFilename: "strip.png",
+      lastMedResult: null, lastLabResult: null, cameraStream: null, audioUrl: null,
+      activeDashTab: "meds", inlineHistory: [], globalHistory: [], availableVoices: []
+    };
+
+    const translationCache = {};
+    const globalLanguageSelect = document.getElementById("globalLanguage");
+    const largeTextToggle = document.getElementById("largeTextToggle");
+    const phonePreviewToggle = document.getElementById("phonePreviewToggle");
+    const audioPlayer = document.getElementById("voiceAudioPlayer");
+
+    function refreshVoices() {
+      if ("speechSynthesis" in window) state.availableVoices = window.speechSynthesis.getVoices() || [];
+    }
+    refreshVoices();
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+
+    (function populateDropdowns() {
+      const sel1 = document.getElementById("quickMedSelect");
+      const sel2 = document.getElementById("assistantMedPicker");
+      BUILTIN_MEDICINES.forEach((m, idx) => {
+        const label = `${m.sample_brand} — ${m.medicine_name}`;
+        const opt1 = document.createElement("option"); opt1.value = idx; opt1.textContent = label; sel1.appendChild(opt1);
+        const opt2 = document.createElement("option"); opt2.value = idx; opt2.textContent = label; sel2.appendChild(opt2);
+      });
+    })();
+
+    phonePreviewToggle.addEventListener("click", () => {
+      document.body.classList.toggle("force-phone-ui");
+      phonePreviewToggle.classList.toggle("btn-success");
+      phonePreviewToggle.classList.toggle("btn-outline-success");
+    });
+
+    function openPhoneCameraScanner() {
+      navigateTo("medicine");
+      setTimeout(() => {
+        const btn = document.getElementById("startCameraBtn");
+        if (btn) btn.click();
+      }, 150);
+    }
+
+    document.getElementById("homePhoneAskBtn").addEventListener("click", () => {
+      const q = document.getElementById("homePhoneAskInput").value.trim();
+      navigateTo("assistant");
+      if (q) {
+        document.getElementById("homePhoneAskInput").value = "";
+        handleAssistantQuestion(q, "globalChatLog", getActiveGlobalMedContext());
+      }
+    });
+    document.getElementById("homePhoneAskInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") document.getElementById("homePhoneAskBtn").click();
+    });
+
+    function generateStripImageDataUrl(brand, strength, ingredients, storage) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640; canvas.height = 300;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 640, 300);
+      ctx.strokeStyle = "#2e86c1"; ctx.lineWidth = 6; ctx.strokeRect(10, 10, 620, 280);
+      ctx.fillStyle = "#ebf5fb"; ctx.fillRect(13, 13, 614, 74);
+      ctx.fillStyle = "#1b4f72"; ctx.font = "bold 28px Segoe UI, Arial, sans-serif";
+      ctx.fillText(`${brand} (${strength || "Standard"})`.slice(0, 36), 28, 58);
+      ctx.fillStyle = "#1f2d3d"; ctx.font = "bold 19px Segoe UI, Arial, sans-serif";
+      ctx.fillText(`Active Salts: ${(ingredients || []).join(", ")}`.slice(0, 52), 28, 128);
+      ctx.fillStyle = "#27ae60"; ctx.font = "17px Segoe UI, Arial, sans-serif";
+      ctx.fillText((storage || "Store in a cool, dry place").slice(0, 58), 28, 178);
+      ctx.fillStyle = "#6c7a89"; ctx.font = "15px Segoe UI, Arial, sans-serif";
+      ctx.fillText("MedVoice Verified Reference Card • Check Original Packaging", 28, 250);
+      return canvas.toDataURL("image/png");
+    }
+
+    function navigateTo(viewName) {
+      stopVoice();
+      if (viewName !== "medicine") stopCamera();
+      document.querySelectorAll(".app-view").forEach((el) => el.classList.add("d-none"));
+      const viewEl = document.getElementById(`view-${viewName}`);
+      if (viewEl) viewEl.classList.remove("d-none");
+
+      document.querySelectorAll(".nav-pill-btn").forEach((b) => b.classList.remove("active"));
+      const dNav = document.getElementById(`nav-${viewName}`);
+      if (dNav) dNav.classList.add("active");
+
+      document.querySelectorAll(".mobile-nav-item").forEach((b) => b.classList.remove("active"));
+      const mNav = document.getElementById(`mnav-${viewName}`);
+      if (mNav) mNav.classList.add("active");
+
+      if (viewName === "dashboard") loadDashboard();
+      if (viewName === "assistant" && state.globalHistory.length === 0) {
+        addChatBubble("globalChatLog", "ai", "Hello! I am MedVoice AI Assistant. Ask any day-to-day question about medicines, food timing, side effects, or lab reports — I check reliable sources and reply simply.", true);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateOnlineStatus() {
+      const banner = document.getElementById("offlineBanner");
+      if (!navigator.onLine) banner.classList.remove("d-none"); else banner.classList.add("d-none");
+    }
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+
+    function applyUiLanguage(lang) {
+      state.language = lang;
+      globalLanguageSelect.value = lang;
+      document.getElementById("profileLanguage").value = lang;
+      document.getElementById("kpiLangCode").textContent = lang.toUpperCase();
+      const dict = UI_STRINGS[lang] || UI_STRINGS.en;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById("medLangLabel").textContent = LANGUAGE_LABELS[lang] || "English";
+      document.getElementById("labLangLabel").textContent = LANGUAGE_LABELS[lang] || "English";
+    }
+
+    async function translateTextUniversal(text, targetLang) {
+      if (!text || targetLang === "en") return text;
+      const cacheKey = `${targetLang}::${text}`;
+      if (translationCache[cacheKey]) return translationCache[cacheKey];
+
+      try {
+        const res = await fetch(`${API_BASE}/api/translate`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, target_language: targetLang })
+        });
+        if (res.ok) {
+          const t = (await res.json()).translated_text;
+          if (t && t.trim()) { translationCache[cacheKey] = t; return t; }
+        }
+      } catch {}
+
+      if (!navigator.onLine) return text;
+
+      try {
+        const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+        const chunks = [];
+        let current = "";
+        for (const s of sentences) {
+          if ((current + s).length > 420) {
+            if (current) chunks.push(current.trim());
+            current = s;
+          } else {
+            current += " " + s;
+          }
+        }
+        if (current.trim()) chunks.push(current.trim());
+
+        const translatedChunks = [];
+        for (const chunk of chunks) {
+          const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk.slice(0, 450))}&langpair=en|${targetLang}`);
+          if (r.ok) {
+            const j = await r.json();
+            const txt = j.responseData && j.responseData.translatedText;
+            if (txt && !txt.toUpperCase().includes("MYMEMORY WARNING")) translatedChunks.push(txt);
+            else translatedChunks.push(chunk);
+          } else {
+            translatedChunks.push(chunk);
+          }
+        }
+        const finalStr = translatedChunks.join(" ").trim();
+        if (finalStr) { translationCache[cacheKey] = finalStr; return finalStr; }
+      } catch {}
+
+      return text;
+    }
+
+    async function translateArray(arr, targetLang) {
+      if (targetLang === "en") return arr;
+      return await Promise.all((arr || []).map((item) => translateTextUniversal(item, targetLang)));
+    }
+
+    async function translateMedicineResultObject(data, targetLang) {
+      if (targetLang === "en") {
+        data.language = "en";
+        data.explanation_translated = data.explanation_en;
+        data.translated_details = {
+          general_use: data.details.general_use,
+          usage_recommendation: data.details.usage_recommendation,
+          active_ingredients: data.details.active_ingredients,
+          common_side_effects: data.details.common_side_effects,
+          important_precautions: data.details.important_precautions,
+          storage_instructions: data.details.storage_instructions,
+          verification_notice: data.verification_notice_en || data.verification_notice
+        };
+        return data;
+      }
+
+      const d = data.details;
+      const verEn = data.verification_notice_en || "Please verify the medicine name and strength against your original medicine strip and prescription.";
+      const [expTr, useTr, recTr, storeTr, verTr, ingTr, sideTr, precTr] = await Promise.all([
+        translateTextUniversal(data.explanation_en, targetLang),
+        translateTextUniversal(d.general_use, targetLang),
+        translateTextUniversal(d.usage_recommendation, targetLang),
+        translateTextUniversal(d.storage_instructions || "Refer to the printed medicine strip for storage instructions.", targetLang),
+        translateTextUniversal(verEn, targetLang),
+        translateArray(d.active_ingredients, targetLang),
+        translateArray(d.common_side_effects, targetLang),
+        translateArray(d.important_precautions, targetLang)
+      ]);
+
+      data.language = targetLang;
+      data.explanation_translated = expTr;
+      data.verification_notice = verTr;
+      data.translated_details = {
+        general_use: useTr, usage_recommendation: recTr, active_ingredients: ingTr,
+        common_side_effects: sideTr, important_precautions: precTr,
+        storage_instructions: storeTr, verification_notice: verTr
+      };
+      return data;
+    }
+
+    async function retranslateActiveResults(newLang) {
+      stopVoice();
+      const toast = document.getElementById("translatingToast");
+      const hasActive = (state.lastMedResult && state.lastMedResult.identified) || (state.lastLabResult && state.lastLabResult.success) || state.inlineHistory.length || state.globalHistory.length;
+      if (hasActive && newLang !== "en") toast.classList.remove("d-none");
+
+      try {
+        if (state.lastMedResult && state.lastMedResult.identified) {
+          await translateMedicineResultObject(state.lastMedResult, newLang);
+          renderMedicineResult(state.lastMedResult);
+        }
+        if (state.lastLabResult && state.lastLabResult.success) {
+          state.lastLabResult.summary_translated = await translateTextUniversal(state.lastLabResult.summary_en, newLang);
+          state.lastLabResult.language = newLang;
+          document.getElementById("labSummaryText").textContent = state.lastLabResult.summary_translated;
+          document.getElementById("labLangLabel").textContent = LANGUAGE_LABELS[newLang] || "English";
+          for (let i = 0; i < state.lastLabResult.tests.length; i++) {
+            state.lastLabResult.tests[i].explanation_translated = await translateTextUniversal(state.lastLabResult.tests[i].explanation_en, newLang);
+          }
+          renderLabTests(state.lastLabResult.tests);
+        }
+        for (const msg of state.inlineHistory) {
+          if (msg.role === "ai" && msg.textEn) msg.textDisplay = await translateTextUniversal(msg.textEn, newLang);
+        }
+        rerenderChatLog("inlineChatLog", state.inlineHistory);
+
+        for (const msg of state.globalHistory) {
+          if (msg.role === "ai" && msg.textEn) msg.textDisplay = await translateTextUniversal(msg.textEn, newLang);
+        }
+        rerenderChatLog("globalChatLog", state.globalHistory);
+      } finally {
+        toast.classList.add("d-none");
+      }
+    }
+
+    globalLanguageSelect.addEventListener("change", async (e) => {
+      applyUiLanguage(e.target.value);
+      await retranslateActiveResults(e.target.value);
+    });
+
+    largeTextToggle.addEventListener("click", () => {
+      document.body.classList.toggle("large-text-mode");
+      document.getElementById("profileLargeText").checked = document.body.classList.contains("large-text-mode");
+    });
+
+    const startCameraBtn = document.getElementById("startCameraBtn");
+    const stopCameraBtn = document.getElementById("stopCameraBtn");
+    const capturePhotoBtn = document.getElementById("capturePhotoBtn");
+    const cameraContainer = document.getElementById("cameraContainer");
+    const cameraVideo = document.getElementById("cameraVideo");
+    const cameraCanvas = document.getElementById("cameraCanvas");
+    const medFileInput = document.getElementById("medFileInput");
+
+    startCameraBtn.addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showMedError("Camera access is not supported in this browser. Please upload a strip photo instead.");
+        return;
+      }
+      try {
+        state.cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        cameraVideo.srcObject = state.cameraStream;
+        cameraContainer.classList.remove("d-none");
+        hideMedError();
+      } catch {
+        showMedError("Could not access the camera. Please grant camera permission or upload a strip photo.");
+      }
+    });
+
+    function stopCamera() {
+      if (state.cameraStream) { state.cameraStream.getTracks().forEach((t) => t.stop()); state.cameraStream = null; }
+      cameraContainer.classList.add("d-none");
+    }
+    stopCameraBtn.addEventListener("click", stopCamera);
+
+    capturePhotoBtn.addEventListener("click", () => {
+      const w = cameraVideo.videoWidth || 800, h = cameraVideo.videoHeight || 600;
+      cameraCanvas.width = w; cameraCanvas.height = h;
+      cameraCanvas.getContext("2d").drawImage(cameraVideo, 0, 0, w, h);
+      cameraCanvas.toBlob((blob) => {
+        if (!blob) return;
+        state.medBlob = blob; state.medFilename = "camera_strip.png";
+        showMedPreview(URL.createObjectURL(blob));
+        stopCamera();
+      }, "image/png");
+    });
+
+    medFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showMedError("Unsupported image format. Please upload a JPG or PNG photo of the medicine strip.");
+        return;
+      }
+      state.medBlob = file; state.medFilename = file.name;
+      showMedPreview(URL.createObjectURL(file));
+      hideMedError();
+    });
+
+    function showMedPreview(objectUrl) {
+      document.getElementById("medPreviewImg").src = objectUrl;
+      document.getElementById("medPreviewBox").classList.remove("d-none");
+    }
+    function showMedError(msg) {
+      const box = document.getElementById("medErrorBox");
+      box.innerHTML = `<i class="bi bi-exclamation-octagon-fill me-2"></i>${escapeHtml(msg)}`;
+      box.classList.remove("d-none");
+    }
+    function hideMedError() { document.getElementById("medErrorBox").classList.add("d-none"); }
+
+    async function buildMedicineResponse(med, strengthDetected, ocrText, refImgUrl) {
+      const strengthText = strengthDetected || med.sample_strength || "standard strength";
+      const usageRec = med.usage_recommendation || `Take ${med.medicine_name} strictly as prescribed by your doctor. ${med.important_precautions[0] || ""}`;
+      const explanationEn = `${med.medicine_name} (${strengthText}) contains ${med.active_ingredients.join(" and ")}. ${med.general_use} Usage recommendation: ${usageRec} Common mild side effects may include: ${med.common_side_effects.join(", ")}. Important precautions: ${med.important_precautions.join(" ")}`;
+      const base = {
+        identified: true, language: state.language,
+        ocr_text_preview: ocrText || `${med.sample_brand} ${med.medicine_name}`,
+        verification_notice_en: "Please verify the medicine name and strength against your original medicine strip and prescription.",
+        verification_notice: "Please verify the medicine name and strength against your original medicine strip and prescription.",
+        explanation_en: explanationEn, explanation_translated: explanationEn,
+        details: {
+          medicine_name: med.medicine_name, strength_detected: strengthDetected || med.sample_strength,
+          general_use: med.general_use, usage_recommendation: usageRec,
+          active_ingredients: med.active_ingredients, common_side_effects: med.common_side_effects,
+          important_precautions: med.important_precautions, storage_instructions: med.storage_instructions,
+          reference_image_url: refImgUrl || generateStripImageDataUrl(med.sample_brand, strengthText, med.active_ingredients, med.storage_instructions)
+        }
+      };
+      return await translateMedicineResultObject(base, state.language);
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function similarity(a, b) {
+      const maxLen = Math.max(a.length, b.length);
+      return maxLen ? 1 - levenshtein(a, b) / maxLen : 1;
+    }
+
+    function normalizeOcrText(raw) {
+      return (raw || "").toLowerCase().replace(/0/g, "o").replace(/1/g, "l").replace(/5/g, "s").replace(/@/g, "a").replace(/[^a-z0-9\s\-]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function matchBuiltinMedicines(rawText) {
+      const rawLower = (rawText || "").toLowerCase().replace(/[^a-z0-9\s\-]/g, " ").replace(/\s+/g, " ").trim();
+      const ocrFixed = normalizeOcrText(rawText);
+      const combined = `${rawLower} ${ocrFixed}`;
+      const tokens = combined.split(" ").filter((w) => w.length >= 3);
+      const candidates = new Set(tokens);
+      for (let i = 0; i < tokens.length - 1; i++) candidates.add(`${tokens[i]} ${tokens[i + 1]}`);
+
+      let bestMed = null, bestScore = 0;
+      for (const med of BUILTIN_MEDICINES) {
+        for (const al of med.aliases) {
+          const alias = al.toLowerCase();
+          if (combined.includes(alias)) {
+            const score = alias.length >= 5 ? 0.99 : 0.93;
+            if (score > bestScore) { bestScore = score; bestMed = med; }
+            continue;
+          }
+          if (alias.length >= 5) {
+            for (const cand of candidates) {
+              if (cand.length < 4) continue;
+              const sim = similarity(alias, cand);
+              if (sim > bestScore) { bestScore = sim; bestMed = med; }
+            }
+          }
+        }
+      }
+      return bestScore >= 0.78 ? bestMed : null;
+    }
+
+    function loadImageFromBlob(blob) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+        img.src = url;
+      });
+    }
+
+    function createEnhancedCanvas(img, angleDeg = 0, invert = false) {
+      const maxDim = 1350;
+      const scale = Math.min(1.6, maxDim / Math.max(img.width, img.height, 1));
+      const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+      const canvas = document.createElement("canvas");
+      const rotated = angleDeg === 90 || angleDeg === 270;
+      canvas.width = rotated ? h : w; canvas.height = rotated ? w : h;
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((angleDeg * Math.PI) / 180);
+      ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      ctx.restore();
+
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+      let minL = 255, maxL = 0;
+      const grays = new Uint8Array(d.length / 4);
+      for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+        const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        grays[j] = g;
+        if (g < minL) minL = g;
+        if (g > maxL) maxL = g;
+      }
+      const span = Math.max(maxL - minL, 1);
+      for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+        let val = Math.round(((grays[j] - minL) / span) * 255);
+        if (invert) val = 255 - val;
+        d[i] = d[i + 1] = d[i + 2] = val;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return canvas;
+    }
+
+    async function browserOpenFdaLookup(ocrText) {
+      const noise = new Set(["tablet", "tablets", "capsule", "capsules", "store", "below", "contains", "each", "india", "pharma", "medicine", "strip", "batch", "price", "expire", "coated", "uncoated", "physician", "schedule"]);
+      const words = (ocrText || "").toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter((w) => w.length >= 4 && !noise.has(w));
+      const innMap = { paracetamol: "acetaminophen", salbutamol: "albuterol", frusemide: "furosemide", adrenaline: "epinephrine", lignocaine: "lidocaine", thyroxine: "levothyroxine" };
+
+      const candidateTerms = [];
+      for (const w of words) {
+        const mapped = innMap[w] || w;
+        if (!candidateTerms.includes(mapped)) candidateTerms.push(mapped);
+        if (w !== mapped && !candidateTerms.includes(w)) candidateTerms.push(w);
+      }
+
+      async function queryFda(term) {
+        const q = `openfda.generic_name:"${term}" OR openfda.brand_name:"${term}" OR openfda.substance_name:"${term}"`;
+        const res = await fetch(`https://api.fda.gov/drug/label.json?search=${encodeURIComponent(q)}&limit=1`);
+        if (!res.ok) return null;
+        const label = ((await res.json()).results || [])[0];
+        if (!label) return null;
+        const generic = ((label.openfda && label.openfda.generic_name) || [term])[0];
+        const useTxt = ((label.indications_and_usage || label.purpose || [""])[0]).replace(/\s+/g, " ").slice(0, 320);
+        if (!useTxt) return null;
+        const sideTxt = ((label.adverse_reactions || ["Refer to package insert or ask your pharmacist."])[0]).replace(/\s+/g, " ").slice(0, 240);
+        const warnTxt = ((label.warnings || label.warnings_and_cautions || label.precautions || ["Consult your doctor before changing or stopping prescribed medicine."])[0]).replace(/\s+/g, " ").slice(0, 260);
+        const storeTxt = ((label.storage_and_handling || ["Store at controlled room temperature away from moisture."])[0]).replace(/\s+/g, " ").slice(0, 180);
+        const strengthMatch = ocrText.match(/\b(\d+(?:\.\d+)?)\s*(mg|mcg|g|ml|iu)\b/i);
+        const strength = strengthMatch ? `${strengthMatch[1]} ${strengthMatch[2]}` : null;
+
+        return await buildMedicineResponse({
+          medicine_name: generic, sample_brand: generic, sample_strength: strength || "See Strip",
+          general_use: useTxt,
+          usage_recommendation: `Take ${generic} strictly in the dose and timing prescribed by your doctor. ${warnTxt.slice(0, 160)}`,
+          active_ingredients: [generic],
+          common_side_effects: [sideTxt], important_precautions: [warnTxt], storage_instructions: storeTxt
+        }, strength, ocrText);
+      }
+
+      for (const term of candidateTerms.slice(0, 7)) {
+        try {
+          const direct = await queryFda(term);
+          if (direct) return direct;
+          const rxRes = await fetch(`https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=${encodeURIComponent(term)}&maxEntries=1`);
+          if (rxRes.ok) {
+            const cands = ((await rxRes.json()).approximateGroup || {}).candidate || [];
+            if (cands.length && parseFloat(cands[0].score || "0") >= 30 && cands[0].rxcui) {
+              const pRes = await fetch(`https://rxnav.nlm.nih.gov/REST/rxcui/${cands[0].rxcui}/properties.json`);
+              if (pRes.ok) {
+                const name = ((await pRes.json()).properties || {}).name;
+                if (name) {
+                  const resolved = await queryFda(name.split(/\s+/)[0].toLowerCase());
+                  if (resolved) return resolved;
+                }
+              }
+            }
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    async function lookupByTextQuery(queryText, rawOcrForPreview) {
+      const strengthMatch = queryText.match(/\b(\d+(?:\.\d+)?)\s*(mg|mcg|g|ml|iu)\b/i);
+      const strength = strengthMatch ? `${strengthMatch[1]} ${strengthMatch[2]}` : null;
+      const builtinMatch = matchBuiltinMedicines(queryText);
+      if (builtinMatch) return await buildMedicineResponse(builtinMatch, strength, rawOcrForPreview || queryText);
+      if (navigator.onLine && queryText.trim().length >= 3) {
+        const fdaResult = await browserOpenFdaLookup(queryText);
+        if (fdaResult) return fdaResult;
+      }
+      return null;
+    }
+
+    async function browserScanMedicine(blob) {
+      if (typeof Tesseract === "undefined") throw new Error("Offline OCR library unavailable and backend is not running.");
+      const img = await loadImageFromBlob(blob);
+      const passes = [
+        { angle: 0, invert: false, label: "Enhancing contrast & reading upright text..." },
+        { angle: 0, invert: true, label: "Checking white-on-dark strip lettering..." },
+        { angle: 90, invert: false, label: "Checking rotated strip text (90°)..." },
+        { angle: 270, invert: false, label: "Checking rotated strip text (270°)..." }
+      ];
+      let allCollectedText = [];
+      for (const p of passes) {
+        document.getElementById("medLoadingSub").textContent = p.label;
+        const canvas = createEnhancedCanvas(img, p.angle, p.invert);
+        const { data: { text } } = await Tesseract.recognize(canvas, "eng");
+        if (text && text.trim()) {
+          allCollectedText.push(text.trim());
+          const found = await lookupByTextQuery(text, allCollectedText.join("\n"));
+          if (found) return found;
+        }
+      }
+      const combinedPreview = allCollectedText.join("\n---\n").slice(0, 350);
+      return {
+        identified: false, ocr_text_preview: combinedPreview,
+        warning: combinedPreview
+          ? `We read some text from the photo, but could not confidently match a verified medicine name. (Detected text: "${combinedPreview.replace(/\s+/g, " ").slice(0, 140)}...") Please try a closer flat photo without foil glare, or type the printed medicine name.`
+          : "No readable text was found in this photo. Please take a sharper close-up photo in bright light without shiny glare, or type the printed medicine name."
+      };
+    }
+
+    document.getElementById("quickMedBtn").addEventListener("click", async () => {
+      hideMedError();
+      document.getElementById("medPlaceholder").classList.add("d-none");
+      document.getElementById("medResultCard").classList.add("d-none");
+      document.getElementById("medLoading").classList.remove("d-none");
+      try {
+        const idx = parseInt(document.getElementById("quickMedSelect").value, 10) || 0;
+        const med = BUILTIN_MEDICINES[idx];
+        const resp = await buildMedicineResponse(med, med.sample_strength);
+        state.lastMedResult = resp;
+        resetInlineChat(med.medicine_name);
+        renderMedicineResult(resp);
+      } finally {
+        document.getElementById("medLoading").classList.add("d-none");
+      }
+    });
+
+    document.getElementById("manualMedBtn").addEventListener("click", async () => {
+      const q = document.getElementById("manualMedInput").value.trim();
+      if (q.length < 3) { showMedError("Please enter at least 3 letters of the medicine or generic salt name."); return; }
+      hideMedError();
+      document.getElementById("medPlaceholder").classList.add("d-none");
+      document.getElementById("medResultCard").classList.add("d-none");
+      document.getElementById("medLoading").classList.remove("d-none");
+      document.getElementById("medLoadingSub").textContent = `Looking up "${q}" & translating...`;
+      try {
+        const res = await lookupByTextQuery(q, q);
+        if (!res) { showMedError(`No verified medicine found matching "${q}". Try entering the generic composition salt name printed on the back of the strip.`); return; }
+        state.lastMedResult = res;
+        resetInlineChat(res.details.medicine_name);
+        renderMedicineResult(res);
+      } finally {
+        document.getElementById("medLoading").classList.add("d-none");
+      }
+    });
+
+    document.getElementById("analyzeMedBtn").addEventListener("click", async () => {
+      if (!state.medBlob) { showMedError("Please capture or upload a medicine strip image first."); return; }
+      hideMedError();
+      document.getElementById("medPlaceholder").classList.add("d-none");
+      document.getElementById("medResultCard").classList.add("d-none");
+      document.getElementById("medLoading").classList.remove("d-none");
+      document.getElementById("saveMedStatus").textContent = "";
+      document.getElementById("medSaveConsent").checked = false;
+
+      const formData = new FormData();
+      formData.append("file", state.medBlob, state.medFilename);
+      formData.append("language", state.language);
+
+      try {
+        let data = null;
+        try {
+          const res = await fetch(`${API_BASE}/api/scan-medicine`, { method: "POST", body: formData });
+          data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Could not process medicine image.");
+          if (!data.identified && data.ocr_text_preview) {
+            const clientRetry = await lookupByTextQuery(data.ocr_text_preview, data.ocr_text_preview);
+            if (clientRetry) data = clientRetry;
+          } else if (data.identified && !data.translated_details) {
+            await translateMedicineResultObject(data, state.language);
+          }
+        } catch (networkErr) {
+          if (networkErr.message && networkErr.message !== "Failed to fetch" && !networkErr.message.includes("NetworkError")) throw networkErr;
+          data = await browserScanMedicine(state.medBlob);
+        }
+
+        if (!data.identified) { showMedError(data.warning || "Could not confidently identify this medicine."); return; }
+        state.lastMedResult = data;
+        resetInlineChat(data.details.medicine_name);
+        renderMedicineResult(data);
+      } catch (err) {
+        showMedError(err.message || "Could not analyze the medicine strip.");
+      } finally {
+        document.getElementById("medLoading").classList.add("d-none");
+      }
+    });
+
+    function renderMedicineResult(data) {
+      const d = data.details;
+      const td = data.translated_details || d;
+      const refImg = document.getElementById("medReferenceImg");
+      if (d.reference_image_url) {
+        refImg.src = (d.reference_image_url.startsWith("http") || d.reference_image_url.startsWith("data:"))
+          ? d.reference_image_url : `${API_BASE}${d.reference_image_url}`;
+        refImg.classList.remove("d-none");
+      } else { refImg.classList.add("d-none"); }
+
+      document.getElementById("medResultName").textContent = d.medicine_name;
+      document.getElementById("medResultStrength").textContent = d.strength_detected
+        ? `Detected Strength: ${d.strength_detected}` : "Strength not clearly printed — verify on strip";
+      document.getElementById("medVerifyNotice").textContent = td.verification_notice || data.verification_notice;
+      document.getElementById("medLangLabel").textContent = LANGUAGE_LABELS[data.language] || "English";
+      document.getElementById("medExplanationText").textContent = data.explanation_translated || data.explanation_en;
+      document.getElementById("medUsageRec").textContent = td.usage_recommendation || d.usage_recommendation || "";
+      document.getElementById("medUse").textContent = td.general_use || d.general_use;
+      fillList("medIngredients", td.active_ingredients || d.active_ingredients);
+      fillList("medSideEffects", td.common_side_effects || d.common_side_effects);
+      fillList("medPrecautions", td.important_precautions || d.important_precautions);
+      document.getElementById("medStorage").textContent = td.storage_instructions || d.storage_instructions || "Refer to the printed medicine strip.";
+      document.getElementById("medOcrPreview").textContent = data.ocr_text_preview || "(Not available)";
+      document.getElementById("medResultCard").classList.remove("d-none");
+    }
+
+    function fillList(elementId, items) {
+      const ul = document.getElementById(elementId); ul.innerHTML = "";
+      (items || []).forEach((item) => { const li = document.createElement("li"); li.textContent = item; ul.appendChild(li); });
+    }
+
+    // --- MEDVOICE AI ASSISTANT (Google Gemini + OpenAI Web Search) ---
+    function resetInlineChat(medName) {
+      state.inlineHistory = [];
+      addChatBubble("inlineChatLog", "ai", `Ask me anything about ${medName} — uses, safe usage recommendation, side effects, or precautions!`, true);
+    }
+
+    function addChatBubble(logId, role, textDisplay, translateInitial = false, textEn = null, providerUsed = null, sources = []) {
+      const hist = logId === "inlineChatLog" ? state.inlineHistory : state.globalHistory;
+      const entry = { role, textEn: textEn || textDisplay, textDisplay, providerUsed, sources: sources || [] };
+      hist.push(entry);
+      if (translateInitial && state.language !== "en") {
+        translateTextUniversal(entry.textEn, state.language).then((tr) => {
+          entry.textDisplay = tr;
+          rerenderChatLog(logId, hist);
+        });
+      }
+      rerenderChatLog(logId, hist);
+    }
+
+    function rerenderChatLog(logId, hist) {
+      const log = document.getElementById(logId);
+      if (!log) return;
+      log.innerHTML = "";
+      hist.forEach((msg) => {
+        const wrap = document.createElement("div");
+        wrap.className = `chat-bubble ${msg.role === "user" ? "chat-user" : "chat-ai"}`;
+        if (msg.role === "ai") {
+          if (msg.providerUsed) {
+            const pBadge = document.createElement("div");
+            pBadge.className = "small fw-bold text-primary mb-1";
+            pBadge.innerHTML = `<i class="bi bi-globe2 me-1"></i>${escapeHtml(msg.providerUsed)}`;
+            wrap.appendChild(pBadge);
+          }
+          const textP = document.createElement("div");
+          textP.textContent = msg.textDisplay;
+          wrap.appendChild(textP);
+
+          if (msg.sources && msg.sources.length) {
+            const srcWrap = document.createElement("div");
+            srcWrap.className = "mt-2";
+            msg.sources.forEach((s) => {
+              const a = document.createElement("a");
+              a.className = "source-pill";
+              a.href = s.url;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.innerHTML = `<i class="bi bi-link-45deg me-1"></i>${escapeHtml(s.title || "Source")}`;
+              srcWrap.appendChild(a);
+            });
+            wrap.appendChild(srcWrap);
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "mt-2";
+          const listenBtn = document.createElement("button");
+          listenBtn.className = "btn btn-sm btn-outline-primary rounded-pill py-0 px-2";
+          listenBtn.innerHTML = `<i class="bi bi-volume-up-fill me-1"></i>Listen`;
+          listenBtn.onclick = () => playVoice(`custom:${msg.textDisplay}`);
+          actions.appendChild(listenBtn);
+          wrap.appendChild(actions);
+        } else {
+          wrap.textContent = msg.textDisplay;
+        }
+        log.appendChild(wrap);
+      });
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function localGroundedAnswer(question, medDetails, labTests) {
+      const q = question.toLowerCase();
+      if (medDetails) {
+        const name = medDetails.medicine_name;
+        const use = medDetails.general_use;
+        const usage = medDetails.usage_recommendation;
+        const sides = (medDetails.common_side_effects || []).join(", ");
+        const precs = (medDetails.important_precautions || []).join(" ");
+        const store = medDetails.storage_instructions || "Store in a cool, dry place.";
+
+        if (q.includes("side effect") || q.includes("reaction") || q.includes("harm") || q.includes("problem")) {
+          return `Common mild side effects of ${name} may include: ${sides}. Seek immediate medical help if you get an allergic rash, swelling, or trouble breathing.`;
+        }
+        if (q.includes("usage") || q.includes("recommend") || q.includes("how to take") || q.includes("when") || q.includes("food") || q.includes("dose")) {
+          return `Usage recommendation for ${name}: ${usage}`;
+        }
+        if (q.includes("miss") || q.includes("forgot") || q.includes("skip")) {
+          return `If you miss a dose of ${name}, ask your doctor or pharmacist—never take two tablets together to make up for a missed dose.`;
+        }
+        if (q.includes("precaution") || q.includes("safe") || q.includes("warning") || q.includes("avoid")) {
+          return `Important precautions for ${name}: ${precs}`;
+        }
+        if (q.includes("store") || q.includes("storage")) {
+          return `Storage instructions for ${name}: ${store}`;
+        }
+        if (q.includes("doctor") || q.includes("consult") || q.includes("emergency")) {
+          return `Consult your doctor promptly if symptoms do not improve, if side effects bother you, or before changing/stopping ${name}.`;
+        }
+        if (q.includes("use") || q.includes("purpose") || q.includes("what is") || q.includes("benefit")) {
+          return `${name} is used for: ${use} Follow your doctor's prescription carefully.`;
+        }
+        return `About ${name}: ${use} Usage recommendation: ${usage} Common side effects: ${sides}. Precautions: ${precs}`;
+      }
+      if (labTests && labTests.length) {
+        const abnormal = labTests.filter((t) => t.status === "High" || t.status === "Low");
+        if (abnormal.length) {
+          return `In your lab report, these values are outside your lab's reference range: ${abnormal.map((t) => `${t.test_name} (${t.value_display} ${t.unit} — ${t.status})`).join(", ")}. Please consult your doctor to interpret them properly.`;
+        }
+        return "All detected values are within your laboratory's normal range. Share the report with your doctor for confirmation.";
+      }
+      return "Please scan a medicine strip or select a medicine above so I can answer your question.";
+    }
+
+    async function handleAssistantQuestion(question, logId, medDetailsObj) {
+      if (!question.trim()) return;
+      addChatBubble(logId, "user", question);
+
+      const providerSel = logId === "inlineChatLog"
+        ? document.getElementById("inlineAiProvider")
+        : document.getElementById("globalAiProvider");
+      const chosenProvider = providerSel ? providerSel.value : "auto";
+
+      let ansEn = "", ansTr = "", providerUsed = "MedVoice Verified Local", sources = [];
+      try {
+        const res = await fetch(`${API_BASE}/api/ask-assistant`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question, language: state.language, provider: chosenProvider,
+            medicine_details: medDetailsObj,
+            lab_tests: state.lastLabResult ? state.lastLabResult.tests : null
+          })
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        ansEn = data.answer_en;
+        ansTr = data.answer_translated;
+        providerUsed = data.provider_used || "Web AI";
+        sources = data.sources || [];
+      } catch {
+        ansEn = localGroundedAnswer(question, medDetailsObj, state.lastLabResult ? state.lastLabResult.tests : null);
+        ansTr = await translateTextUniversal(ansEn, state.language);
+      }
+      addChatBubble(logId, "ai", ansTr, false, ansEn, providerUsed, sources);
+    }
+
+    function chipToQuestion(type) {
+      const map = {
+        usage: "What is the safe usage recommendation and timing for this tablet?",
+        side_effects: "What are the common side effects of this tablet?",
+        uses: "What is this tablet used for?",
+        precautions: "What important precautions should I follow?",
+        missed: "What if I miss a dose?",
+        doctor: "When should I consult a doctor?"
+      };
+      return map[type] || "Tell me about this tablet.";
+    }
+
+    function askInlineChip(type) {
+      if (!state.lastMedResult) return;
+      handleAssistantQuestion(chipToQuestion(type), "inlineChatLog", state.lastMedResult.details);
+    }
+
+    function getActiveGlobalMedContext() {
+      if (state.lastMedResult && state.lastMedResult.details) return state.lastMedResult.details;
+      const idx = parseInt(document.getElementById("assistantMedPicker").value, 10) || 0;
+      return BUILTIN_MEDICINES[idx];
+    }
+
+    function askGlobalChip(type) {
+      handleAssistantQuestion(chipToQuestion(type), "globalChatLog", getActiveGlobalMedContext());
+    }
+
+    document.getElementById("inlineAiSendBtn").addEventListener("click", () => {
+      const inp = document.getElementById("inlineAiInput");
+      const q = inp.value.trim();
+      if (!q || !state.lastMedResult) return;
+      inp.value = "";
+      handleAssistantQuestion(q, "inlineChatLog", state.lastMedResult.details);
+    });
+    document.getElementById("inlineAiInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") document.getElementById("inlineAiSendBtn").click();
+    });
+
+    document.getElementById("globalAiSendBtn").addEventListener("click", () => {
+      const inp = document.getElementById("globalAiInput");
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = "";
+      handleAssistantQuestion(q, "globalChatLog", getActiveGlobalMedContext());
+    });
+    document.getElementById("globalAiInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") document.getElementById("globalAiSendBtn").click();
+    });
+
+    function attachVoiceMic(btnId, inputId, sendBtnId) {
+      const btn = document.getElementById(btnId);
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        btn.addEventListener("click", () => alert("Voice mic input is supported in Chrome / Edge / Android browsers."));
+        return;
+      }
+      btn.addEventListener("click", () => {
+        const rec = new SpeechRec();
+        const localeMap = { en: "en-IN", kn: "kn-IN", hi: "hi-IN", ta: "ta-IN", te: "te-IN" };
+        rec.lang = localeMap[state.language] || "en-IN";
+        rec.interimResults = false;
+        btn.classList.add("btn-danger");
+        rec.onresult = (event) => {
+          document.getElementById(inputId).value = event.results[0][0].transcript;
+          document.getElementById(sendBtnId).click();
+        };
+        rec.onerror = () => btn.classList.remove("btn-danger");
+        rec.onend = () => btn.classList.remove("btn-danger");
+        rec.start();
+      });
+    }
+    attachVoiceMic("inlineMicBtn", "inlineAiInput", "inlineAiSendBtn");
+    attachVoiceMic("globalMicBtn", "globalAiInput", "globalAiSendBtn");
+    attachVoiceMic("homePhoneMicBtn", "homePhoneAskInput", "homePhoneAskBtn");
+
+    function findMatchingBrowserVoice(langCode) {
+      refreshVoices();
+      const voices = state.availableVoices;
+      if (!voices.length) return null;
+      const prefix = langCode.toLowerCase();
+      return voices.find((v) => v.lang.toLowerCase() === `${prefix}-in`)
+        || voices.find((v) => v.lang.toLowerCase().startsWith(prefix))
+        || null;
+    }
+
+    async function playVoice(source) {
+      let textToRead = "";
+      if (source === "med" && state.lastMedResult) {
+        textToRead = document.getElementById("medExplanationText").textContent;
+      } else if (source === "lab" && state.lastLabResult) {
+        textToRead = document.getElementById("labSummaryText").textContent;
+      } else if (typeof source === "string" && source.startsWith("custom:")) {
+        textToRead = source.slice(7);
+      }
+      if (!textToRead) return;
+
+      if (audioPlayer.paused && audioPlayer.src && audioPlayer.currentTime > 0 && !audioPlayer.ended) {
+        audioPlayer.play();
+        return;
+      }
+      if ("speechSynthesis" in window && window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+        return;
+      }
+      stopVoice();
+
+      const voiceNote = document.getElementById("voiceNoticeBox");
+      if (voiceNote) voiceNote.classList.add("d-none");
+
+      try {
+        const res = await fetch(`${API_BASE}/api/tts`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: textToRead, language: state.language })
+        });
+        if (!res.ok) throw new Error();
+        state.audioUrl = URL.createObjectURL(await res.blob());
+        audioPlayer.src = state.audioUrl;
+        await audioPlayer.play();
+        return;
+      } catch {}
+
+      if ("speechSynthesis" in window) {
+        const utter = new SpeechSynthesisUtterance(textToRead);
+        const localeMap = { en: "en-IN", kn: "kn-IN", hi: "hi-IN", ta: "ta-IN", te: "te-IN" };
+        utter.lang = localeMap[state.language] || "en-IN";
+        const matchedVoice = findMatchingBrowserVoice(state.language);
+        if (matchedVoice) {
+          utter.voice = matchedVoice;
+          utter.lang = matchedVoice.lang;
+        } else if (state.language !== "en" && voiceNote) {
+          voiceNote.textContent = `Note: Your device browser does not have an offline ${LANGUAGE_LABELS[state.language]} voice pack installed. Start the MedVoice FastAPI backend for natural ${LANGUAGE_LABELS[state.language]} voice audio.`;
+          voiceNote.classList.remove("d-none");
+        }
+        window.speechSynthesis.speak(utter);
+      } else {
+        alert("Voice playback requires a browser supporting speech or the MedVoice backend.");
+      }
+    }
+
+    function pauseVoice() {
+      if (!audioPlayer.paused) audioPlayer.pause();
+      else if ("speechSynthesis" in window && window.speechSynthesis.speaking) window.speechSynthesis.pause();
+    }
+
+    function stopVoice() {
+      audioPlayer.pause(); audioPlayer.currentTime = 0;
+      if (state.audioUrl) { URL.revokeObjectURL(state.audioUrl); state.audioUrl = null; }
+      audioPlayer.removeAttribute("src");
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function showLabError(msg) { const box = document.getElementById("labErrorBox"); box.innerHTML = `<i class="bi bi-exclamation-octagon-fill me-2"></i>${escapeHtml(msg)}`; box.classList.remove("d-none"); }
+    function hideLabError() { document.getElementById("labErrorBox").classList.add("d-none"); }
+
+    async function parseLabTextInBrowser(ocrText, filename) {
+      const lines = ocrText.split(/\r?\n/).map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
+      const tests = [];
+      const lineRe = /^([A-Za-z][A-Za-z0-9\s\-\(\)/,\.%]+?)\s+(\d[\d,]*(?:\.\d+)?)\s*([a-zA-Zµμ/%][a-zA-Z0-9µμ/\.\^%]*)?(.*)$/;
+      for (const ln of lines) {
+        const m = ln.match(lineRe);
+        if (!m) continue;
+        const name = m[1].trim(), valStr = m[2].trim(), unit = (m[3] || "").trim(), tail = (m[4] || "").trim();
+        const rRange = tail.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:-|–|to)\s*(\d[\d,]*(?:\.\d+)?)/i);
+        const rLt = tail.match(/(?:<=|<)\s*(\d[\d,]*(?:\.\d+)?)/);
+        let rangeStr = null, status = "Reference Missing", color = "gray";
+        const val = parseFloat(valStr.replace(/,/g, ""));
+        if (rRange) {
+          const low = parseFloat(rRange[1].replace(/,/g, "")), high = parseFloat(rRange[2].replace(/,/g, ""));
+          rangeStr = `${rRange[1]} - ${rRange[2]}`;
+          if (val > high) { status = "High"; color = "red"; } else if (val < low) { status = "Low"; color = "orange"; } else { status = "Normal"; color = "green"; }
+        } else if (rLt) {
+          const high = parseFloat(rLt[1].replace(/,/g, ""));
+          rangeStr = `< ${rLt[1]}`;
+          if (val > high) { status = "High"; color = "red"; } else { status = "Normal"; color = "green"; }
+        } else { continue; }
+        const expEn = `Your ${name} is ${valStr} ${unit}. Compared with your laboratory's range (${rangeStr}), this result is ${status}. Please review this report with your doctor.`;
+        tests.push({
+          test_name: name, value_display: valStr, unit, lab_reference_range: rangeStr,
+          range_source: "Laboratory Report", status, color, explanation_en: expEn,
+          explanation_translated: await translateTextUniversal(expEn, state.language)
+        });
+      }
+      if (!tests.length) return { success: false, warning: "No readable laboratory values with reference ranges were detected. Try a clearer image or start the Python backend for full PDF support." };
+      const highs = tests.filter((t) => t.status === "High").length;
+      const lows = tests.filter((t) => t.status === "Low").length;
+      const normals = tests.filter((t) => t.status === "Normal").length;
+      const summaryEn = `Out of ${tests.length} laboratory tests detected, ${normals} are normal, ${highs} are high, and ${lows} are low compared to your laboratory's reference ranges. Please discuss this report with your doctor.`;
+      return { success: true, filename, language: state.language, verification_notice: "Always verify every extracted test value and reference range against your original printed lab report.", summary_en: summaryEn, summary_translated: await translateTextUniversal(summaryEn, state.language), tests };
+    }
+
+    document.getElementById("loadSampleLabBtn").addEventListener("click", async () => {
+      hideLabError();
+      document.getElementById("labResultArea").classList.add("d-none");
+      document.getElementById("labLoading").classList.remove("d-none");
+      try {
+        const summaryEn = "Out of 7 laboratory values detected, 2 are within your laboratory's normal range. Values higher than the lab range: Fasting Blood Glucose (146 mg/dL), Total Cholesterol (238 mg/dL), TSH (6.8 uIU/mL). Values lower than the lab range: Hemoglobin (10.4 g/dL), Vitamin D (18.2 ng/mL). Please share this report with your doctor.";
+        const baseTests = [
+          { test_name: "Hemoglobin", value_display: "10.4", unit: "g/dL", lab_reference_range: "12.0 - 15.5", range_source: "Laboratory Report", status: "Low", color: "orange", explanation_en: "Hemoglobin carries oxygen in your blood. Your value is 10.4 g/dL, below your laboratory's range (12.0 - 15.5). Please discuss this with your doctor." },
+          { test_name: "Fasting Blood Glucose", value_display: "146", unit: "mg/dL", lab_reference_range: "70 - 100", range_source: "Laboratory Report", status: "High", color: "red", explanation_en: "Blood glucose measures sugar in your blood. Your value is 146 mg/dL, above your laboratory's range (70 - 100). Please discuss this with your doctor." },
+          { test_name: "Vitamin D", value_display: "18.2", unit: "ng/mL", lab_reference_range: "30 - 100", range_source: "Laboratory Report", status: "Low", color: "orange", explanation_en: "Vitamin D supports strong bones and muscles. Your value is 18.2 ng/mL, below your laboratory's range (30 - 100). Please discuss this with your doctor." },
+          { test_name: "Vitamin B12", value_display: "410", unit: "pg/mL", lab_reference_range: "200 - 900", range_source: "Laboratory Report", status: "Normal", color: "green", explanation_en: "Vitamin B12 supports nerve and blood cell health. Your value is 410 pg/mL, within your laboratory's normal range (200 - 900)." },
+          { test_name: "Total Cholesterol", value_display: "238", unit: "mg/dL", lab_reference_range: "< 200", range_source: "Laboratory Report", status: "High", color: "red", explanation_en: "Cholesterol affects heart and blood vessel health. Your value is 238 mg/dL, higher than your laboratory's range (< 200). Please discuss this with your doctor." },
+          { test_name: "TSH", value_display: "6.8", unit: "uIU/mL", lab_reference_range: "0.4 - 4.5", range_source: "Laboratory Report", status: "High", color: "red", explanation_en: "TSH checks thyroid gland activity. Your value is 6.8 uIU/mL, above your laboratory's range (0.4 - 4.5). Please discuss this with your doctor." },
+          { test_name: "WBC Count", value_display: "7,400", unit: "cells/uL", lab_reference_range: "4,000 - 11,000", range_source: "Laboratory Report", status: "Normal", color: "green", explanation_en: "White blood cells help fight infections. Your value is 7,400 cells/uL, within your laboratory's normal range (4,000 - 11,000)." }
+        ];
+        for (const t of baseTests) t.explanation_translated = await translateTextUniversal(t.explanation_en, state.language);
+        const sampleLab = {
+          success: true, filename: "sample_lab_report.pdf", language: state.language,
+          verification_notice: "Always verify every extracted test value and reference range against your original printed lab report.",
+          summary_en: summaryEn, summary_translated: await translateTextUniversal(summaryEn, state.language), tests: baseTests
+        };
+        state.lastLabResult = sampleLab;
+        document.getElementById("labVerifyNotice").textContent = sampleLab.verification_notice;
+        document.getElementById("labLangLabel").textContent = LANGUAGE_LABELS[state.language] || "English";
+        document.getElementById("labSummaryText").textContent = sampleLab.summary_translated;
+        renderLabTests(sampleLab.tests);
+        document.getElementById("labResultArea").classList.remove("d-none");
+      } finally {
+        document.getElementById("labLoading").classList.add("d-none");
+      }
+    });
+
+    document.getElementById("analyzeLabBtn").addEventListener("click", async () => {
+      const file = document.getElementById("labFileInput").files[0];
+      if (!file) { showLabError("Please choose a PDF, JPG, or PNG laboratory report file first."); return; }
+      const ext = file.name.split(".").pop().toLowerCase();
+      if (!["pdf", "jpg", "jpeg", "png"].includes(ext)) { showLabError("Unsupported file format. Please upload a PDF, JPG, or PNG laboratory report."); return; }
+
+      hideLabError();
+      document.getElementById("labResultArea").classList.add("d-none");
+      document.getElementById("labLoading").classList.remove("d-none");
+      document.getElementById("saveLabStatus").textContent = "";
+      document.getElementById("labSaveConsent").checked = false;
+
+      const formData = new FormData();
+      formData.append("file", file, file.name);
+      formData.append("language", state.language);
+
+      try {
+        let data = null;
+        try {
+          const res = await fetch(`${API_BASE}/api/analyze-lab-report`, { method: "POST", body: formData });
+          data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Could not analyze this laboratory report.");
+        } catch (networkErr) {
+          if (networkErr.message && networkErr.message !== "Failed to fetch" && !networkErr.message.includes("NetworkError")) throw networkErr;
+          if (ext === "pdf") throw new Error("PDF analysis requires the MedVoice Python backend running at http://localhost:8000, or upload a JPG/PNG photo of the report.");
+          const img = await loadImageFromBlob(file);
+          const canvas = createEnhancedCanvas(img, 0, false);
+          const { data: { text } } = await Tesseract.recognize(canvas, "eng");
+          data = await parseLabTextInBrowser(text || "", file.name);
+        }
+
+        if (!data.success) { showLabError(data.warning || "No readable laboratory values found."); return; }
+        state.lastLabResult = data;
+        document.getElementById("labVerifyNotice").textContent = data.verification_notice;
+        document.getElementById("labLangLabel").textContent = LANGUAGE_LABELS[data.language] || "English";
+        document.getElementById("labSummaryText").textContent = data.summary_translated || data.summary_en;
+        renderLabTests(data.tests);
+        document.getElementById("labResultArea").classList.remove("d-none");
+      } catch (err) {
+        showLabError(err.message || "Could not analyze this laboratory report.");
+      } finally {
+        document.getElementById("labLoading").classList.add("d-none");
+      }
+    });
+
+    function renderLabTests(tests) {
+      const container = document.getElementById("labTestsContainer");
+      container.innerHTML = "";
+      tests.forEach((t) => {
+        const col = document.createElement("div"); col.className = "col-md-6";
+        const rangeText = t.lab_reference_range ? `${t.lab_reference_range} (${t.range_source})` : "Not printed on report";
+        col.innerHTML = `
+          <div class="med-card lab-card-${t.color} p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <h4 class="h5 fw-bold mb-0">${escapeHtml(t.test_name)}</h4>
+              <span class="status-pill status-${t.color}">${escapeHtml(t.status)}</span>
+            </div>
+            <div class="fs-4 fw-bold text-primary-dark mb-1">${escapeHtml(t.value_display)} <span class="fs-6 text-secondary">${escapeHtml(t.unit || "")}</span></div>
+            <div class="small text-secondary mb-2"><strong>Lab Reference Range:</strong> ${escapeHtml(rangeText)}</div>
+            <p class="mb-0">${escapeHtml(t.explanation_translated || t.explanation_en)}</p>
+          </div>`;
+        container.appendChild(col);
+      });
+    }
+
+    function getLocalSaved() { try { return JSON.parse(localStorage.getItem("medvoice_local_saved") || '{"medicines":[],"lab_reports":[]}'); } catch { return { medicines: [], lab_reports: [] }; } }
+    function setLocalSaved(obj) { localStorage.setItem("medvoice_local_saved", JSON.stringify(obj)); }
+
+    document.getElementById("saveMedBtn").addEventListener("click", async () => {
+      const consent = document.getElementById("medSaveConsent").checked;
+      const statusEl = document.getElementById("saveMedStatus");
+      if (!consent) { statusEl.className = "mt-2 small fw-semibold text-danger"; statusEl.textContent = "Please tick the consent checkbox before saving."; return; }
+      if (!state.lastMedResult) return;
+      const payload = {
+        consent_given: true, medicine_name: state.lastMedResult.details.medicine_name,
+        strength: state.lastMedResult.details.strength_detected, ocr_raw_text: state.lastMedResult.ocr_text_preview || "",
+        details: state.lastMedResult.details, explanation_en: state.lastMedResult.explanation_en,
+        explanation_translated: state.lastMedResult.explanation_translated, language: state.language
+      };
+      try {
+        const res = await fetch(`${API_BASE}/api/save-medicine`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error();
+        statusEl.className = "mt-2 small fw-semibold text-success"; statusEl.textContent = "Saved to your Dashboard!";
+      } catch {
+        const local = getLocalSaved(); local.medicines.unshift({ id: Date.now(), ...payload, created_at: new Date().toISOString() }); setLocalSaved(local);
+        statusEl.className = "mt-2 small fw-semibold text-success"; statusEl.textContent = "Saved locally to your Dashboard!";
+      }
+    });
+
+    document.getElementById("saveLabBtn").addEventListener("click", async () => {
+      const consent = document.getElementById("labSaveConsent").checked;
+      const statusEl = document.getElementById("saveLabStatus");
+      if (!consent) { statusEl.className = "mt-2 small fw-semibold text-danger"; statusEl.textContent = "Please tick the consent checkbox before saving."; return; }
+      if (!state.lastLabResult) return;
+      const payload = {
+        consent_given: true, filename: state.lastLabResult.filename,
+        ocr_raw_text: state.lastLabResult.ocr_text_preview || "", tests: state.lastLabResult.tests,
+        summary_en: state.lastLabResult.summary_en, summary_translated: state.lastLabResult.summary_translated, language: state.language
+      };
+      try {
+        const res = await fetch(`${API_BASE}/api/save-lab-report`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error();
+        statusEl.className = "mt-2 small fw-semibold text-success"; statusEl.textContent = "Saved to your Dashboard!";
+      } catch {
+        const local = getLocalSaved(); local.lab_reports.unshift({ id: Date.now(), ...payload, created_at: new Date().toISOString() }); setLocalSaved(local);
+        statusEl.className = "mt-2 small fw-semibold text-success"; statusEl.textContent = "Saved locally to your Dashboard!";
+      }
+    });
+
+    function switchDashboardTab(tab) {
+      state.activeDashTab = tab;
+      document.querySelectorAll(".dash-tab-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById(`dtab-${tab}`).classList.add("active");
+      document.querySelectorAll(".dash-panel").forEach((p) => p.classList.add("d-none"));
+      document.getElementById(`dpanel-${tab}`).classList.remove("d-none");
+      document.getElementById("dashSearchWrap").classList.toggle("d-none", tab === "settings");
+    }
+
+    let cachedDashMeds = [], cachedDashLabs = [];
+    document.getElementById("dashSearchInput").addEventListener("input", () => {
+      renderSavedMedicines(cachedDashMeds);
+      renderSavedLabs(cachedDashLabs);
+    });
+
+    async function loadDashboard() {
+      let meds = [], labs = [];
+      try {
+        const res = await fetch(`${API_BASE}/api/dashboard`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (data.profile) {
+          document.getElementById("profileName").value = data.profile.display_name || "Guest Patient";
+          document.getElementById("profileLanguage").value = data.profile.preferred_language || "en";
+          document.getElementById("profileLargeText").checked = Boolean(data.profile.large_text_mode);
+          if (data.profile.large_text_mode) document.body.classList.add("large-text-mode"); else document.body.classList.remove("large-text-mode");
+        }
+        meds = data.medicines || [];
+        labs = data.lab_reports || [];
+      } catch {
+        const local = getLocalSaved();
+        meds = local.medicines || [];
+        labs = local.lab_reports || [];
+      }
+      cachedDashMeds = meds; cachedDashLabs = labs;
+      document.getElementById("kpiMedCount").textContent = meds.length;
+      document.getElementById("kpiLabCount").textContent = labs.length;
+      document.getElementById("kpiLangCode").textContent = state.language.toUpperCase();
+      renderSavedMedicines(meds);
+      renderSavedLabs(labs);
+    }
+
+    function openRecordModal(title, bodyHtml, speechText) {
+      document.getElementById("modalRecordTitle").textContent = title;
+      document.getElementById("modalRecordBody").innerHTML = bodyHtml;
+      document.getElementById("modalListenBtn").onclick = () => playVoice(`custom:${speechText}`);
+      new bootstrap.Modal(document.getElementById("recordDetailModal")).show();
+    }
+
+    function renderSavedMedicines(list) {
+      const container = document.getElementById("savedMedicinesList");
+      const q = (document.getElementById("dashSearchInput").value || "").trim().toLowerCase();
+      const filtered = q ? list.filter((i) => i.medicine_name.toLowerCase().includes(q) || (i.explanation_translated || "").toLowerCase().includes(q)) : list;
+      if (!filtered.length) { container.innerHTML = `<p class="text-secondary mb-0">No saved medicines found. Scan a medicine strip and tap "Save to My Dashboard".</p>`; return; }
+      container.innerHTML = "";
+      filtered.forEach((item) => {
+        const div = document.createElement("div"); div.className = "info-tile p-3 rounded-4 mb-3";
+        div.innerHTML = `
+          <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+            <div>
+              <h4 class="h6 fw-bold mb-1">${escapeHtml(item.medicine_name)} ${item.strength ? `(${escapeHtml(item.strength)})` : ""}</h4>
+              <small class="text-secondary">${escapeHtml(LANGUAGE_LABELS[item.language] || item.language)} • ${new Date(item.created_at).toLocaleDateString()}</small>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <button class="btn btn-sm btn-outline-primary rounded-pill listen-saved-btn"><i class="bi bi-volume-up"></i> Listen</button>
+              <button class="btn btn-sm btn-outline-success rounded-pill view-saved-btn"><i class="bi bi-eye"></i> View</button>
+              <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteSavedMedicine(${item.id})"><i class="bi bi-trash"></i></button>
+            </div>
+          </div>
+          <p class="mt-2 mb-0 small">${escapeHtml((item.explanation_translated || "").slice(0, 180))}${(item.explanation_translated || "").length > 180 ? "..." : ""}</p>
+        `;
+        div.querySelector(".listen-saved-btn").addEventListener("click", () => playVoice(`custom:${item.explanation_translated}`));
+        div.querySelector(".view-saved-btn").addEventListener("click", () => {
+          const d = item.details || {};
+          const html = `
+            <p><strong>Explanation:</strong> ${escapeHtml(item.explanation_translated)}</p>
+            ${d.usage_recommendation ? `<p><strong>Usage Recommendation:</strong> ${escapeHtml(d.usage_recommendation)}</p>` : ""}
+            ${d.general_use ? `<p><strong>General Use:</strong> ${escapeHtml(d.general_use)}</p>` : ""}
+            ${(d.common_side_effects || []).length ? `<p><strong>Side Effects:</strong> ${escapeHtml(d.common_side_effects.join(", "))}</p>` : ""}
+            ${(d.important_precautions || []).length ? `<p><strong>Precautions:</strong> ${escapeHtml(d.important_precautions.join(" "))}</p>` : ""}
+          `;
+          openRecordModal(item.medicine_name, html, item.explanation_translated);
+        });
+        container.appendChild(div);
+      });
+    }
+
+    function renderSavedLabs(list) {
+      const container = document.getElementById("savedLabsList");
+      const q = (document.getElementById("dashSearchInput").value || "").trim().toLowerCase();
+      const filtered = q ? list.filter((i) => i.filename.toLowerCase().includes(q) || (i.summary_translated || "").toLowerCase().includes(q)) : list;
+      if (!filtered.length) { container.innerHTML = `<p class="text-secondary mb-0">No saved laboratory reports found.</p>`; return; }
+      container.innerHTML = "";
+      filtered.forEach((item) => {
+        const div = document.createElement("div"); div.className = "info-tile p-3 rounded-4 mb-3";
+        div.innerHTML = `
+          <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+            <div>
+              <h4 class="h6 fw-bold mb-1">${escapeHtml(item.filename)}</h4>
+              <small class="text-secondary">Tests: ${(item.tests || []).length} • ${escapeHtml(LANGUAGE_LABELS[item.language] || item.language)} • ${new Date(item.created_at).toLocaleDateString()}</small>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <button class="btn btn-sm btn-outline-success rounded-pill listen-saved-btn"><i class="bi bi-volume-up"></i> Listen</button>
+              <button class="btn btn-sm btn-outline-primary rounded-pill view-saved-btn"><i class="bi bi-eye"></i> View</button>
+              <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteSavedLab(${item.id})"><i class="bi bi-trash"></i></button>
+            </div>
+          </div>
+          <p class="mt-2 mb-0 small">${escapeHtml((item.summary_translated || "").slice(0, 180))}${(item.summary_translated || "").length > 180 ? "..." : ""}</p>
+        `;
+        div.querySelector(".listen-saved-btn").addEventListener("click", () => playVoice(`custom:${item.summary_translated}`));
+        div.querySelector(".view-saved-btn").addEventListener("click", () => {
+          const rows = (item.tests || []).map((t) => `<li class="mb-1"><strong>${escapeHtml(t.test_name)}:</strong> ${escapeHtml(t.value_display)} ${escapeHtml(t.unit || "")} <span class="badge bg-secondary">${escapeHtml(t.status)}</span></li>`).join("");
+          openRecordModal(item.filename, `<p>${escapeHtml(item.summary_translated)}</p><ul>${rows}</ul>`, item.summary_translated);
+        });
+        container.appendChild(div);
+      });
+    }
+
+    async function deleteSavedMedicine(id) {
+      try { await fetch(`${API_BASE}/api/medicines/${id}`, { method: "DELETE" }); } catch {}
+      const local = getLocalSaved(); local.medicines = local.medicines.filter((m) => m.id !== id); setLocalSaved(local); loadDashboard();
+    }
+    async function deleteSavedLab(id) {
+      try { await fetch(`${API_BASE}/api/lab-reports/${id}`, { method: "DELETE" }); } catch {}
+      const local = getLocalSaved(); local.lab_reports = local.lab_reports.filter((l) => l.id !== id); setLocalSaved(local); loadDashboard();
+    }
+
+    document.getElementById("deleteAllBtn").addEventListener("click", async () => {
+      if (!confirm("Are you sure you want to delete ALL saved medicine scans and lab reports?")) return;
+      try { await fetch(`${API_BASE}/api/dashboard/all`, { method: "DELETE" }); } catch {}
+      setLocalSaved({ medicines: [], lab_reports: [] }); loadDashboard();
+    });
+
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+      const displayName = document.getElementById("profileName").value.trim() || "Guest Patient";
+      const prefLang = document.getElementById("profileLanguage").value;
+      const largeText = document.getElementById("profileLargeText").checked;
+      try {
+        await fetch(`${API_BASE}/api/profile`, {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ display_name: displayName, preferred_language: prefLang, large_text_mode: largeText })
+        });
+      } catch {}
+      applyUiLanguage(prefLang);
+      await retranslateActiveResults(prefLang);
+      if (largeText) document.body.classList.add("large-text-mode"); else document.body.classList.remove("large-text-mode");
+      document.getElementById("profileSaveMsg").textContent = "Settings saved!";
+      setTimeout(() => { document.getElementById("profileSaveMsg").textContent = ""; }, 2500);
+    });
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    (async function init() {
+      updateOnlineStatus();
+      try {
+        const res = await fetch(`${API_BASE}/api/dashboard`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.profile) {
+            applyUiLanguage(data.profile.preferred_language || "en");
+            if (data.profile.large_text_mode) document.body.classList.add("large-text-mode");
+          }
+        }
+      } catch { applyUiLanguage("en"); }
+    })();
+  </script>
+</body>
+</html>
+```
