@@ -1,0 +1,137 @@
+MedVoice – Your Personal Medicine & Lab Report Explainer
+
+Understand Your Health, Hear It Your Way.
+
+🌐 Live Website: https://comfy-llama-8b0d72.netlify.app
+💻 GitHub Repository: https://github.com/dinil080608/MedVoice
+
+⸻
+
+📌 About the Project
+
+MedVoice is an AI-powered healthcare assistance web application designed to help people understand their medicines and laboratory reports in simple language.
+
+Users can scan medicine strips, upload laboratory reports, explore medicine information, ask AI-powered questions and listen to explanations through audio.
+
+The main goal of MedVoice is to make basic healthcare information easier to understand and accessible to more people through technology.
+
+✨ Key Features
+
+1. 💊 Medicine Strip Scanner
+
+* Capture medicine strip images using a camera.
+* Upload medicine photographs.
+* Identify medicines and explore their information.
+* View general medical uses.
+* Understand common side effects.
+* Learn important precautions and storage instructions.
+* Explore a built-in database of 50+ medicines.
+
+2. 🧪 Laboratory Report Analyzer
+
+* Upload laboratory reports in PDF, JPG or PNG formats.
+* Extract laboratory test values.
+* Compare results against the reference ranges provided by the laboratory.
+* Highlight Normal, High and Low values.
+* Generate simple explanations of laboratory results.
+
+3. 🤖 MedVoice AI Assistant
+
+* Ask questions about medicines and health information.
+* Get simplified explanations.
+* Explore information through Google Gemini and OpenAI-powered web search.
+* Ask about medical uses, side effects and precautions.
+* Get additional explanations for better understanding.
+
+4. 🌍 Multilingual Support
+
+* Access explanations in supported regional languages.
+* Translate medical information.
+* Make healthcare information easier to understand.
+
+5. 🔊 Text-to-Speech
+
+* Listen to medicine explanations.
+* Listen to laboratory report summaries.
+* Improve accessibility for users who prefer audio explanations.
+
+6. 📊 Personal Health Dashboard
+
+* Save medicine explanations.
+* Save laboratory report summaries.
+* View previously saved records.
+* Search saved medicines and reports.
+* Manage personal display settings.
+
+7. ♿ Accessibility Features
+
+* Extra-large text mode.
+* User-selected language preferences.
+* Audio-based explanations.
+* Simple and user-friendly interface.
+
+🛠️ Technologies Used
+
+* HTML5 – Webpage structure.
+* CSS3 – Styling and responsive design.
+* JavaScript – Application functionality.
+* Bootstrap 5.3.3 – UI components and layout.
+* Bootstrap Icons – Interface icons.
+* Google Gemini – AI-powered assistance.
+* OpenAI – AI-powered information assistance.
+* Netlify – Website deployment and hosting.
+
+The application also uses backend API functionality for certain features.
+
+🚀 Live Application
+
+Try MedVoice here:
+
+https://comfy-llama-8b0d72.netlify.app
+
+📖 How to Use MedVoice
+
+1. Open the MedVoice website.
+2. Choose the medicine scanner or laboratory report analyzer.
+3. Upload an image, capture a medicine strip or select a laboratory report.
+4. Allow the application to process the information.
+5. Read the simplified explanation.
+6. Ask follow-up questions using the AI assistant.
+7. Listen to explanations using the audio feature.
+8. Save useful explanations to your dashboard.
+
+🌐 Offline Availability
+
+MedVoice includes a built-in database of more than 50 medicines that can be accessed offline.
+
+Live AI web search and translation features require an internet connection.
+
+🔒 Privacy
+
+MedVoice provides a consent-based option to save medicine explanations and laboratory report summaries locally to the user’s dashboard.
+
+Users should avoid uploading sensitive medical information unless they understand and accept how the application processes and stores it.
+
+⚠️ Medical Disclaimer
+
+MedVoice is an educational healthcare assistance tool. It does not replace professional medical advice, diagnosis or treatment.
+
+The information provided by this application should not be used as a substitute for consultation with a qualified healthcare professional.
+
+Always consult a qualified healthcare professional before making medical decisions.
+
+👨‍💻 Developer
+
+Developed by: Dinil H R
+
+Project Name: MedVoice
+
+GitHub: https://github.com/dinil080608/MedVoice
+
+Live Website: https://comfy-llama-8b0d72.netlify.app
+
+⸻
+
+⭐ If you find MedVoice useful, consider giving this repository a star!
+
+MedVoice – Understand Your Health, Hear It Your Way.
